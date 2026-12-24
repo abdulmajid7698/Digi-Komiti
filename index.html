@@ -12,6 +12,7 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
     .emerald-grad { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
+    .admin-grad { background: linear-gradient(135deg, #0f172a 0%, #065f46 100%); }
   </style>
 </head>
 <body class="text-slate-800 antialiased pb-24">
@@ -27,7 +28,6 @@
         <p class="text-sm text-slate-500 mt-1">Smart Digital ROSCA • Meezan Escrow</p>
       </div>
 
-      <!-- Tabs -->
       <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
         <button onclick="switchAuthTab('signin')" id="tabSignIn" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700">Sign In</button>
         <button onclick="switchAuthTab('signup')" id="tabSignUp" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500">Create Account</button>
@@ -71,23 +71,28 @@
     </div>
   </div>
 
-  <!-- MAIN APP SCREEN (Shown when logged in) -->
+  <!-- MAIN APP SCREEN -->
   <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen bg-slate-50 relative">
     <!-- Top Header -->
-    <header class="emerald-grad text-white px-5 pt-6 pb-8 rounded-b-3xl shadow-md">
+    <header id="appHeader" class="emerald-grad text-white px-5 pt-6 pb-8 rounded-b-3xl shadow-md">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <p class="text-emerald-100 text-xs font-medium">Assalam-o-Alaikum,</p>
+          <div class="flex items-center gap-2">
+            <p class="text-emerald-100 text-xs font-medium">Assalam-o-Alaikum,</p>
+            <span id="roleBadge" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">Owner / Admin</span>
+          </div>
           <h2 id="userNameDisplay" class="text-lg font-bold">Member</h2>
         </div>
         <button onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
           <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
         </button>
       </div>
+
+      <!-- Escrow Card -->
       <div class="bg-white/15 backdrop-blur rounded-2xl p-4 border border-white/20">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-[11px] uppercase tracking-wider text-emerald-100 font-semibold">Escrow Vault (Demo)</p>
+            <p class="text-[11px] uppercase tracking-wider text-emerald-100 font-semibold">Parent Escrow Vault</p>
             <p class="text-xl font-extrabold mt-0.5">Meezan Bank</p>
             <p class="text-xs text-emerald-100">Digi-Komiti Escrow • PKXX MEZN •••• 4821</p>
           </div>
@@ -98,29 +103,71 @@
       </div>
     </header>
 
-    <!-- Create Komiti Card -->
     <main class="px-4 -mt-4 space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-plus-circle text-emerald-600"></i> Create Live Komiti
-        </h3>
-        <form onsubmit="createKomiti(event)" class="space-y-3">
-          <input type="text" id="kName" required placeholder="Komiti Name (e.g. Office Friends Pool)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <div class="grid grid-cols-2 gap-2">
-            <input type="number" id="kAmount" required placeholder="Monthly Rs." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <input type="number" id="kMembers" required placeholder="Total Members" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+      <!-- OWNER / ADMIN ONLY SECTION -->
+      <div id="adminPanel" class="hidden space-y-4">
+        <!-- Quick Admin Stats -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] text-slate-500 font-semibold uppercase">Total Members</p>
+            <p id="statTotalUsers" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
           </div>
-          <label class="flex items-center gap-2 text-xs text-slate-600">
-            <input type="checkbox" id="kPriority" checked class="rounded text-emerald-600">
-            Enable Priority Draw for Salary-Linked Members
-          </label>
-          <button type="submit" class="w-full py-2.5 rounded-xl emerald-grad text-white font-semibold text-sm shadow">
-            Save Komiti to Cloud
-          </button>
-        </form>
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] text-slate-500 font-semibold uppercase">Active Komitis</p>
+            <p id="statTotalKomitis" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Create Komiti Card (Owner Only) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-emerald-600"></i> Create Live Komiti (Admin)
+          </h3>
+          <form onsubmit="createKomiti(event)" class="space-y-3">
+            <input type="text" id="kName" required placeholder="Komiti Name (e.g. Office Friends Pool)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="kAmount" required placeholder="Monthly Rs." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <input type="number" id="kMembers" required placeholder="Total Members" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600">
+              <input type="checkbox" id="kPriority" checked class="rounded text-emerald-600">
+              Enable Priority Draw for Salary-Linked Members
+            </label>
+            <button type="submit" class="w-full py-2.5 rounded-xl admin-grad text-white font-semibold text-sm shadow">
+              Save Komiti to Cloud
+            </button>
+          </form>
+        </div>
+
+        <!-- All Registered Users (Owner Only) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">
+              <i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Registered Members
+            </h3>
+            <button onclick="loadAllUsers()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div id="usersList" class="space-y-2">
+            <p class="text-xs text-slate-400 text-center py-3">Loading members...</p>
+          </div>
+        </div>
       </div>
 
-      <!-- Live Komitis List -->
+      <!-- MEMBER ONLY TRUST CARD -->
+      <div id="memberTrustCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Your Komiti Trust Score</p>
+          <p class="text-2xl font-extrabold text-emerald-700 mt-0.5"><span id="memberScore">80</span>/100</p>
+        </div>
+        <div class="text-right">
+          <span class="inline-block text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+            <i class="fa-solid fa-check-circle mr-1"></i> Verified Member
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Komitis List (Visible to Both) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-slate-800">
@@ -141,6 +188,7 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+    let currentRole = 'member';
 
     function showAuthMsg(text, isError = true) {
       const el = document.getElementById('authMsg');
@@ -180,7 +228,8 @@
         await supabaseClient.from('profiles').insert({
           id: data.user.id,
           full_name: name,
-          phone: phone
+          phone: phone,
+          role: 'member'
         });
       }
       showAuthMsg('Account created! Please check your email or sign in now.', false);
@@ -211,12 +260,56 @@
 
       const { data: profile } = await supabaseClient
         .from('profiles')
-        .select('full_name')
+        .select('full_name, role, trust_score')
         .eq('id', currentUser.id)
         .single();
 
+      currentRole = profile?.role || 'member';
       document.getElementById('userNameDisplay').textContent = profile?.full_name || currentUser.email;
+
+      const header = document.getElementById('appHeader');
+      const roleBadge = document.getElementById('roleBadge');
+      const adminPanel = document.getElementById('adminPanel');
+      const memberTrustCard = document.getElementById('memberTrustCard');
+
+      if (currentRole === 'admin') {
+        header.className = 'admin-grad text-white px-5 pt-6 pb-8 rounded-b-3xl shadow-md';
+        roleBadge.classList.remove('hidden');
+        adminPanel.classList.remove('hidden');
+        memberTrustCard.classList.add('hidden');
+        loadAllUsers();
+      } else {
+        header.className = 'emerald-grad text-white px-5 pt-6 pb-8 rounded-b-3xl shadow-md';
+        roleBadge.classList.add('hidden');
+        adminPanel.classList.add('hidden');
+        memberTrustCard.classList.remove('hidden');
+        document.getElementById('memberScore').textContent = profile?.trust_score ?? 80;
+      }
+
       loadKomitis();
+    }
+
+    async function loadAllUsers() {
+      const el = document.getElementById('usersList');
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('full_name, phone, role, trust_score')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`;
+        return;
+      }
+      document.getElementById('statTotalUsers').textContent = data.length;
+      el.innerHTML = data.map(u => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <p class="text-xs font-bold text-slate-800">${u.full_name || 'Unnamed'} ${u.role === 'admin' ? '<span class="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">ADMIN</span>' : ''}</p>
+            <p class="text-[11px] text-slate-500">${u.phone || 'No phone'}</p>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700">Score: ${u.trust_score ?? 80}</span>
+        </div>
+      `).join('');
     }
 
     async function createKomiti(e) {
@@ -246,8 +339,11 @@
         listEl.innerHTML = `<p class="text-xs text-red-500 text-center py-4">${error.message}</p>`;
         return;
       }
+      if (document.getElementById('statTotalKomitis')) {
+        document.getElementById('statTotalKomitis').textContent = data ? data.length : 0;
+      }
       if (!data || data.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No komitis yet. Create your first one above!</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No komitis yet.</p>`;
         return;
       }
 
@@ -265,7 +361,6 @@
       `).join('');
     }
 
-    // Check session on page load
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data.session) {
         currentUser = data.session.user;
