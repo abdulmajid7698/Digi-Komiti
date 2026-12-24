@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Digi-Komiti — Smart Digital ROSCA</title>
+  <meta name="theme-color" content="#059669" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- canvas-confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Nastaliq Urdu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            urdu: ['"Noto Nastaliq Urdu"', 'Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #e2e8f0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [dir="rtl"] .urdu-font {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+      line-height: 1.7;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.25s ease-out forwards; }
+
+    @keyframes shufflePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-shuffle { animation: shufflePulse 0.14s infinite; }
+  </style>
+</head>
+<body class="font-sans text-slate-800 min-h-screen flex items-center justify-center sm:py-6">
+
+  <!-- Persistent Mobile App Shell -->
+  <div id="app-shell" class="w-full max-w-md mx-auto h-screen sm:h-[850px] sm:max-h-[94vh] bg-[#F8FAFC] sm:rounded-[34px] sm:shadow-2xl sm:border-[6px] sm:border-slate-900 flex flex-col overflow-hidden relative">
+
+    <!-- Top Brand Header -->
+    <header class="bg-brand-600 text-white px-4 pt-4 pb-3.5 flex items-center justify-between shrink-0 shadow-sm z-20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-layer-group text-amber-300 text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight leading-none">Digi-Komiti</h1>
+            <span class="text-[9px] font-bold uppercase tracking-wider bg-amber-400 text-emerald-950 px-1.5 py-0.5 rounded-md">Verified</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-emerald-100 mt-0.5">Payroll-Backed Digital ROSCA</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Dual-Language Toggle (EN | اردو) -->
+        <div class="flex items-center bg-emerald-800/70 p-0.5 rounded-xl border border-white/20 text-[10px] font-bold">
+          <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg bg-white text-emerald-900 transition">EN</button>
+          <button onclick="setLanguage('ur')" id="lang-ur" class="px-2 py-1 rounded-lg text-emerald-100 hover:text-white transition">اردو</button>
+        </div>
+
+        <button onclick="showNotificationsModal()" class="relative w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center justify-center shrink-0" title="Notifications">
+          <i class="fa-solid fa-bell text-xs text-emerald-50"></i>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 border border-brand-600"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-24 space-y-4">
+      <!-- Views rendered dynamically by JS -->
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Tabs) -->
+    <nav class="bg-white border-t border-slate-200 px-2 pt-2 pb-3 flex items-center justify-around shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-brand-600 transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span data-i18n="navHome" class="text-[10px] font-semibold">Home</span>
+      </button>
+
+      <button onclick="switchTab('groups')" data-tab="groups" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <i class="fa-solid fa-users-rectangle text-base"></i>
+        <span data-i18n="navGroups" class="text-[10px] font-semibold">My Komitis</span>
+      </button>
+
+      <button onclick="switchTab('draw')" data-tab="draw" class="nav-btn flex flex-col items-center -mt-6 group">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-emerald-600/30 flex items-center justify-center border-2 border-white group-active:scale-95 transition">
+          <i class="fa-solid fa-dice text-lg"></i>
+        </div>
+        <span data-i18n="navDraw" class="text-[10px] font-bold text-slate-600 mt-1">Lucky Draw</span>
+      </button>
+
+      <button onclick="switchTab('create')" data-tab="create" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <i class="fa-solid fa-circle-plus text-base"></i>
+        <span data-i18n="navCreate" class="text-[10px] font-semibold">Create</span>
+      </button>
+
+      <button onclick="switchTab('ledger')" data-tab="ledger" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span data-i18n="navLedger" class="text-[10px] font-semibold">Ledger</span>
+      </button>
+    </nav>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="absolute bottom-20 left-1/2 -translate-x-1/2 w-[90%] max-w-[360px] z-50 flex flex-col gap-2 items-center pointer-events-none"></div>
+
+    <!-- Modal Overlay -->
+    <div id="modal-root" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-content" class="bg-white w-full sm:rounded-2xl rounded-t-3xl p-5 shadow-2xl max-h-[90%] overflow-y-auto no-scrollbar animate-fade-in"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // INTERNATIONALIZATION (EN | اردو)
+    // =========================================================================
+    let lang = 'en';
+
+    const i18n = {
+      en: {
+        headerSub: 'Payroll-Backed Digital ROSCA',
+        navHome: 'Home',
+        navGroups: 'My Komitis',
+        navDraw: 'Lucky Draw',
+        navCreate: 'Create',
+        navLedger: 'Ledger',
+        welcome: 'Welcome back, Ali Raza',
+        overview: 'Financial Overview',
+        ekycBadge: 'e-KYC Verified • CNIC',
+        trustScore: '95/100 • Trusted',
+        escrowTitle: 'Digi-Komiti Escrow Vault',
+        parentAccount: 'Parent Account',
+        liveEscrow: 'Live Escrow Balance',
+        takafulLabel: 'Default Protection / Takaful Reserve Pool',
+        takafulSub: '1% Reserve Vault',
+        runCollection: 'Run Collection',
+        disburseWinner: 'Disburse Winner',
+        mandateTitle: 'Salary Auto-Debit Shield',
+        manageMandate: 'Manage Mandate',
+        linkSalary: 'Link Salary Account',
+        totalPooled: 'Total Pooled',
+        activeKomitis: 'Active Komitis',
+        nextDraw: 'Next Draw',
+        recentActivity: 'Recent Activity',
+        myKomitisTitle: 'My Komitis',
+        myKomitisSub: 'Active savings circles, payroll safety & e-KYC agreements',
+        viewAgreement: 'Agreement & e-KYC',
+        openLedger: 'Ledger',
+        luckyDrawTitle: 'Priority Parchi Draw',
+        luckyDrawSub: 'Salary-linked members enter Tier 1 & are drawn FIRST',
+        drawPriorityToggle: 'Draw Priority Pool First',
+        startDrawBtn: 'Start Priority Draw',
+        createTitle: 'Create New Komiti',
+        createSub: 'Launch a payroll-verified, Takaful-protected savings group',
+        createBtn: 'Create Komiti',
+        ledgerTitle: 'Member Ledger',
+        ledgerSub: 'Hisab-Kitab, Trust Scores & Turn Swap',
+        copySummary: 'Copy Summary',
+        paid: 'Paid',
+        pending: 'Pending',
+        uploadProof: 'Upload Proof',
+        swapTurn: 'Request Turn Swap'
+      },
+      ur: {
+        headerSub: 'تنخواہ سے منسلک ڈیجیٹل کمیٹی',
+        navHome: 'ہوم',
+        navGroups: 'میری کمیٹیاں',
+        navDraw: 'قرعہ اندازی',
+        navCreate: 'نئی کمیٹی',
+        navLedger: 'حساب کتاب',
+        welcome: 'خوش آمدید، علی رضا',
+        overview: 'مالی جائزہ',
+        ekycBadge: 'ای کے وائی سی تصدیق شدہ • شناختی کارڈ',
+        trustScore: '95/100 • قابلِ اعتماد',
+        escrowTitle: 'ڈیجی کمیٹی ایسکرو والٹ',
+        parentAccount: 'پیرنٹ اکاؤنٹ',
+        liveEscrow: 'موجودہ ایسکرو بیلنس',
+        takafulLabel: 'ڈیفالٹ پروٹیکشن / تکافل ریزرو پول',
+        takafulSub: '1% ریزرو والٹ',
+        runCollection: 'کلیکشن چلائیں',
+        disburseWinner: 'فاتح کو ادائیگی',
+        mandateTitle: 'سیلری آٹو ڈیبٹ شیلڈ',
+        manageMandate: 'مینڈیٹ مینج کریں',
+        linkSalary: 'سیلری اکاؤنٹ لنک کریں',
+        totalPooled: 'کل جمع رقم',
+        activeKomitis: 'فعال کمیٹیاں',
+        nextDraw: 'اگلی قرعہ اندازی',
+        recentActivity: 'حالیہ سرگرمیاں',
+        myKomitisTitle: 'میری کمیٹیاں',
+        myKomitisSub: 'فعال کمیٹیاں، تنخواہ تحفظ اور ڈیجیٹل معاہدے',
+        viewAgreement: 'معاہدہ اور ای کے وائی سی',
+        openLedger: 'حساب کتاب',
+        luckyDrawTitle: 'ترجیحی پرچی قرعہ اندازی',
+        luckyDrawSub: 'تنخواہ لنک ممبران پہلے درجے (Tier 1) میں شامل ہوتے ہیں',
+        drawPriorityToggle: 'پہلے ترجیحی پول کی قرعہ اندازی کریں',
+        startDrawBtn: 'قرعہ اندازی شروع کریں',
+        createTitle: 'نئی کمیٹی بنائیں',
+        createSub: 'محفوظ اور تکافل سے منسلک کمیٹی شروع کریں',
+        createBtn: 'کمیٹی بنائیں',
+        ledgerTitle: 'ممبر لیجر (حساب کتاب)',
+        ledgerSub: 'ادائیگی، ٹرسٹ سکور اور باری کا تبادلہ',
+        copySummary: 'خلاصہ کاپی کریں',
+        paid: 'ادا شدہ',
+        pending: 'باقی',
+        uploadProof: 'رسید اپلوڈ کریں',
+        swapTurn: 'باری تبدیل کریں'
+      }
+    };
+
+    const t = (key) => i18n[lang][key] || key;
+
+    function setLanguage(newLang) {
+      lang = newLang;
+      const shell = document.getElementById('app-shell');
+      const isUr = lang === 'ur';
+      document.documentElement.setAttribute('lang', isUr ? 'ur' : 'en');
+      document.documentElement.setAttribute('dir', isUr ? 'rtl' : 'ltr');
+      shell.classList.toggle('urdu-font', isUr);
+
+      document.getElementById('lang-en').className = isUr
+        ? 'px-2 py-1 rounded-lg text-emerald-100 hover:text-white transition'
+        : 'px-2 py-1 rounded-lg bg-white text-emerald-900 transition';
+      document.getElementById('lang-ur').className = isUr
+        ? 'px-2 py-1 rounded-lg bg-white text-emerald-900 transition'
+        : 'px-2 py-1 rounded-lg text-emerald-100 hover:text-white transition';
+
+      document.getElementById('header-subtitle').textContent = t('headerSub');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      render();
+    }
+
+    // =========================================================================
+    // APP STATE & REALISTIC PAKISTANI MOCK DATA
+    // =========================================================================
+    let currentTab = 'home';
+    let selectedKomitiId = 'k1';
+    let drawKomitiId = 'k1';
+    let drawPriorityFirst = true;
+
+    let salaryMandate = {
+      active: true,
+      bank: 'Meezan Bank',
+      accountMask: 'PK42 MEZN •••• •••• 4821',
+      salaryDay: '1st of every month',
+      consentAgreed: true
+    };
+
+    let escrowVault = {
+      bank: 'Meezan Bank Limited (Shariah-Compliant)',
+      title: 'Digi-Komiti Escrow',
+      iban: 'PKXX MEZN •••• •••• 4821',
+      raastId: 'digikomiti@mezan',
+      balance: 150000,
+      takafulReserve: 4500,
+      lastWinner: 'Sana Khan'
+    };
+
+    let recentActivity = [
+      { id: 'a1', icon: 'fa-bolt', color: 'text-emerald-600 bg-emerald-50', title: 'Auto-Debit Executed', desc: 'Rs. 10,000 debited for Office Tech Circle', time: '2h ago' },
+      { id: 'a2', icon: 'fa-hand-holding-dollar', color: 'text-amber-600 bg-amber-50', title: 'Payout Disbursed', desc: 'Sana Khan received Turn #2 (Rs. 60,000)', time: '1d ago' },
+      { id: 'a3', icon: 'fa-user-check', color: 'text-sky-600 bg-sky-50', title: 'e-KYC & Guarantor Verified', desc: 'Bilal Ahmed verified CNIC & co-signer', time: '3d ago' }
+    ];
+
+    let komitis = [
+      {
+        id: 'k1',
+        name: 'Office Tech Circle',
+        monthlyAmount: 10000,
+        totalMembers: 6,
+        currentMonth: 3,
+        nextPayoutDate: '01 Jan 2027',
+        paymentMethod: 'Salary Auto-Debit',
+        autoDebitEnabled: true,
+        guarantorRequired: true,
+        takafulEnabled: true,
+        status: 'Active',
+        members: [
+          { id: 'm1', name: 'Ali Raza (You)', phone: '0300-4521890', turn: 1, status: 'Paid', received: true, autoDebit: true, kyc: true, trustScore: 95, guarantor: 'Bilal Ahmed', proof: 'AUTO-MZN-8821' },
+          { id: 'm2', name: 'Sana Khan', phone: '0321-9845123', turn: 2, status: 'Paid', received: true, autoDebit: true, kyc: true, trustScore: 98, guarantor: 'Ali Raza', proof: 'AUTO-HBL-4410' },
+          { id: 'm3', name: 'Bilal Ahmed', phone: '0333-7123456', turn: 3, status: 'Paid', received: false, autoDebit: true, kyc: true, trustScore: 92, guarantor: 'Usman Tariq', proof: 'AUTO-MZN-5591' },
+          { id: 'm4', name: 'Ayesha Siddiqui', phone: '0301-6543210', turn: 4, status: 'Pending', received: false, autoDebit: true, kyc: true, trustScore: 90, guarantor: 'Sana Khan', proof: '' },
+          { id: 'm5', name: 'Usman Tariq', phone: '0345-2211998', turn: 5, status: 'Paid', received: false, autoDebit: false, kyc: true, trustScore: 78, guarantor: 'Fatima Noor', proof: 'JC-774102' },
+          { id: 'm6', name: 'Fatima Noor', phone: '0312-8877665', turn: 6, status: 'Pending', received: false, autoDebit: false, kyc: false, trustScore: 74, guarantor: 'Pending', proof: '' }
+        ]
+      },
+      {
+        id: 'k2',
+        name: 'Family Gold Savings',
+        monthlyAmount: 15000,
+        totalMembers: 6,
+        currentMonth: 2,
+        nextPayoutDate: '05 Jan 2027',
+        paymentMethod: 'Raast',
+        autoDebitEnabled: true,
+        guarantorRequired: true,
+        takafulEnabled: true,
+        status: 'Active',
+        members: [
+          { id: 'f1', name: 'Ali Raza (You)', phone: '0300-4521890', turn: 2, status: 'Paid', received: true, autoDebit: true, kyc: true, trustScore: 95, guarantor: 'Sana Khan', proof: 'AUTO-MZN-3322' },
+          { id: 'f2', name: 'Sana Khan', phone: '0321-9845123', turn: 1, status: 'Paid', received: true, autoDebit: true, kyc: true, trustScore: 98, guarantor: 'Ali Raza', proof: 'AUTO-HBL-7788' },
+          { id: 'f3', name: 'Bilal Ahmed', phone: '0333-8899001', turn: 3, status: 'Paid', received: false, autoDebit: true, kyc: true, trustScore: 92, guarantor: 'Ali Raza', proof: 'AUTO-ALF-1122' },
+          { id: 'f4', name: 'Ayesha Siddiqui', phone: '0345-7766554', turn: 4, status: 'Pending', received: false, autoDebit: false, kyc: true, trustScore: 86, guarantor: 'Sana Khan', proof: '' },
+          { id: 'f5', name: 'Usman Tariq', phone: '0315-9900112', turn: 5, status: 'Pending', received: false, autoDebit: false, kyc: true, trustScore: 78, guarantor: 'Bilal Ahmed', proof: '' },
+          { id: 'f6', name: 'Fatima Noor', phone: '0302-6677889', turn: 6, status: 'Paid', received: false, autoDebit: true, kyc: true, trustScore: 91, guarantor: 'Sana Khan', proof: 'AUTO-MZN-8899' }
+        ]
+      }
+    ];
+
+    const formatRs = (n) => 'Rs. ' + Number(n).toLocaleString('en-PK');
+    const getKomiti = (id) => komitis.find(k => k.id === id) || komitis[0];
+
+    function getTrustBadgeColor(score) {
+      if (score >= 90) return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (score >= 80) return 'bg-sky-100 text-sky-800 border-sky-200';
+      return 'bg-amber-100 text-amber-800 border-amber-200';
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 text-white border-emerald-500/40' : 'bg-amber-600 text-white border-amber-400/50';
+      const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2 animate-fade-in ${bg}`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      document.getElementById('modal-content').innerHTML = html;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    function showNotificationsModal() {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">${lang === 'ur' ? 'اطلاعات' : 'Notifications'}</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="space-y-2.5">
+            ${recentActivity.map(a => `
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <div class="w-8 h-8 rounded-xl ${a.color} flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${a.icon} text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-slate-800 truncate">${a.title}</p>
+                    <span class="text-[10px] text-slate-400 shrink-0">${a.time}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-0.5">${a.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // SALARY AUTO-DEBIT MANDATE MODAL
+    // =========================================================================
+    function openMandateModal() {
+      const banks = ['Meezan Bank', 'HBL', 'Alfalah', 'JazzCash', 'Easypaisa'];
+      const days = ['1st of every month', '5th of every month'];
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                <i class="fa-solid fa-building-columns text-sm"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">${lang === 'ur' ? 'سیلری آٹو ڈیبٹ مینڈیٹ' : 'Salary Auto-Debit Mandate'}</h3>
+                <p class="text-[10px] text-slate-500">Unlocks 1st Priority Draw & +10 Trust Score</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <form onsubmit="saveSalaryMandate(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bank / Wallet</label>
+              <select id="m-bank" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600">
+                ${banks.map(b => `<option value="${b}" ${salaryMandate.bank === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Account / IBAN (Demo Masked)</label>
+              <input id="m-iban" required type="text" value="${salaryMandate.accountMask}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Salary Credit Date</label>
+              <select id="m-day" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600">
+                ${days.map(d => `<option value="${d}" ${salaryMandate.salaryDay === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-brand-50 border border-brand-100">
+              <div>
+                <p class="text-xs font-bold text-brand-900">Auto-Debit Active (Salary Linked)</p>
+                <p class="text-[10px] text-brand-700">Automatically enables 1st Priority Draw</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="m-active" type="checkbox" ${salaryMandate.active ? 'checked' : ''} class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+              </label>
+            </div>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input id="m-consent" type="checkbox" ${salaryMandate.consentAgreed ? 'checked' : ''} required class="mt-0.5 w-4 h-4 accent-brand-600 rounded" />
+              <span class="text-[11px] text-slate-600 leading-snug">I authorize <strong>Digi-Komiti Escrow</strong> to debit my monthly installment on my salary date under the verified mandate consent agreement.</span>
+            </label>
+            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition active:scale-[0.98]">
+              <i class="fa-solid fa-shield-check mr-1.5"></i>Save & Activate Mandate
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveSalaryMandate(e) {
+      e.preventDefault();
+      salaryMandate.bank = document.getElementById('m-bank').value;
+      salaryMandate.accountMask = document.getElementById('m-iban').value.trim();
+      salaryMandate.salaryDay = document.getElementById('m-day').value;
+      salaryMandate.active = document.getElementById('m-active').checked;
+      salaryMandate.consentAgreed = document.getElementById('m-consent').checked;
+
+      komitis.forEach(k => {
+        const me = k.members.find(m => m.name.includes('(You)'));
+        if (me) me.autoDebit = salaryMandate.active;
+      });
+
+      recentActivity.unshift({
+        id: 'a' + Date.now(),
+        icon: 'fa-shield-halved',
+        color: 'text-emerald-600 bg-emerald-50',
+        title: salaryMandate.active ? 'Mandate Active (Priority Enabled)' : 'Mandate Paused',
+        desc: `${salaryMandate.bank} • ${salaryMandate.salaryDay}`,
+        time: 'Just now'
+      });
+
+      closeModal();
+      showToast(salaryMandate.active ? `Auto-Debit & 1st Priority Draw active (${salaryMandate.bank})!` : 'Auto-Debit mandate paused.');
+      render();
+    }
+
+    // =========================================================================
+    // NAVIGATION ROUTER
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tName = btn.getAttribute('data-tab');
+        if (tName === 'draw') return;
+        const active = tName === tab;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      render();
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      main.scrollTop = 0;
+      if (currentTab === 'home') renderHome(main);
+      else if (currentTab === 'groups') renderMyKomitis(main);
+      else if (currentTab === 'draw') renderLuckyDraw(main);
+      else if (currentTab === 'create') renderCreate(main);
+      else if (currentTab === 'ledger') renderLedger(main);
+    }
+
+    // =========================================================================
+    // 1. HOME TAB
+    // =========================================================================
+    function renderHome(container) {
+      const totalPooled = komitis.reduce((acc, k) => acc + (k.monthlyAmount * k.totalMembers), 0);
+      const nextDate = komitis[0] ? komitis[0].nextPayoutDate : '—';
+      const lastFour = salaryMandate.accountMask.slice(-4);
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-fade-in">
+          <!-- Welcome Greeting + e-KYC & Trust Score Pills -->
+          <div class="flex items-start justify-between gap-2 px-0.5">
+            <div>
+              <p class="text-[11px] font-semibold text-brand-600">${t('welcome')}</p>
+              <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">${t('overview')}</h2>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1.5">
+                <span class="inline-flex items-center gap-1 text-[9px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <i class="fa-solid fa-id-card"></i>${t('ekycBadge')}
+                </span>
+                <span class="inline-flex items-center gap-1 text-[9px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
+                  <i class="fa-solid fa-award"></i>${t('trustScore')}
+                </span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center shadow-sm border-2 border-white shrink-0">
+              AR
+            </div>
+          </div>
+
+          <!-- Meezan Bank Parent Account (Digi-Komiti Escrow) Vault Card -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i class="fa-solid fa-vault text-base"></i>
+                </div>
+                <div>
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <h4 class="text-xs font-extrabold text-slate-900">${t('escrowTitle')}</h4>
+                    <span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">${t('parentAccount')}</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 font-medium">${escrowVault.bank}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Escrow Balance + Takaful Reserve Pool -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-gradient-to-br from-brand-700 to-emerald-800 text-white rounded-xl p-3">
+                <p class="text-[9px] uppercase tracking-wider text-emerald-100 font-semibold">${t('liveEscrow')}</p>
+                <p class="text-lg font-extrabold mt-0.5">${formatRs(escrowVault.balance)}</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p class="text-[9px] uppercase tracking-wider text-amber-800 font-bold leading-tight">${t('takafulLabel')}</p>
+                <p class="text-sm font-extrabold text-amber-900 mt-0.5">${formatRs(escrowVault.takafulReserve)}</p>
+                <p class="text-[9px] font-semibold text-amber-700">${t('takafulSub')}</p>
+              </div>
+            </div>
+
+            <!-- Masked Bank Details -->
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 grid grid-cols-2 gap-2 text-[10px]">
+              <div>
+                <p class="text-[9px] font-bold uppercase text-slate-400">Account Title</p>
+                <p class="font-bold text-slate-800">${escrowVault.title}</p>
+              </div>
+              <div>
+                <p class="text-[9px] font-bold uppercase text-slate-400">Raast ID</p>
+                <p class="font-mono font-semibold text-emerald-700">${escrowVault.raastId}</p>
+              </div>
+              <div class="col-span-2 pt-1 border-t border-slate-200/70">
+                <p class="text-[9px] font-bold uppercase text-slate-400">Masked IBAN</p>
+                <p class="font-mono font-semibold text-slate-700 tracking-wide">${escrowVault.iban}</p>
+              </div>
+            </div>
+
+            <!-- Money Flow Diagram -->
+            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5 flex items-center justify-between text-center gap-1" dir="ltr">
+              <div class="flex-1">
+                <i class="fa-solid fa-building-columns text-emerald-700 text-xs"></i>
+                <p class="text-[9px] font-bold text-slate-700 leading-tight mt-0.5">Salary Linked<br/>Accounts</p>
+              </div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-emerald-500 shrink-0"></i>
+              <div class="flex-1 bg-white rounded-lg py-1 px-1 border border-emerald-200 shadow-sm">
+                <i class="fa-solid fa-vault text-emerald-600 text-xs"></i>
+                <p class="text-[9px] font-extrabold text-emerald-800 leading-tight mt-0.5">Digi-Komiti<br/>Escrow</p>
+              </div>
+              <i class="fa-solid fa-arrow-right text-[10px] text-emerald-500 shrink-0"></i>
+              <div class="flex-1">
+                <i class="fa-solid fa-trophy text-amber-500 text-xs"></i>
+                <p class="text-[9px] font-bold text-slate-700 leading-tight mt-0.5">Lucky Draw<br/>Winner</p>
+              </div>
+            </div>
+
+            <!-- Simulation Buttons -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="runMonthlyCollection()" class="text-[11px] font-bold py-2.5 px-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-arrow-down-to-bracket"></i>${t('runCollection')}
+              </button>
+              <button onclick="disburseFromEscrow()" class="text-[11px] font-bold py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition active:scale-95 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-paper-plane"></i>${t('disburseWinner')}
+              </button>
+            </div>
+          </div>
+
+          <!-- Salary Auto-Debit Mandate Banner -->
+          <div class="bg-white rounded-2xl p-4 border border-brand-200 shadow-sm space-y-2.5">
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl ${salaryMandate.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'} flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-shield-check text-base"></i>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <h4 class="text-xs font-extrabold text-slate-900">${t('mandateTitle')}</h4>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${salaryMandate.active ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                    ${salaryMandate.active ? 'Auto-Debit Active' : 'Paused'}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5 font-medium">${salaryMandate.bank} ••${lastFour} • ${salaryMandate.salaryDay}</p>
+                ${salaryMandate.active ? `<p class="text-[10px] font-bold text-amber-600 mt-0.5"><i class="fa-solid fa-star mr-1"></i>1st Priority Draw Unlocked</p>` : ''}
+              </div>
+            </div>
+            <button onclick="openMandateModal()" class="w-full text-xs font-bold py-2 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition">
+              <i class="fa-solid fa-sliders mr-1"></i>${salaryMandate.active ? t('manageMandate') : t('linkSalary')}
+            </button>
+          </div>
+
+          <!-- Quick Stats Grid -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center">
+              <p class="text-[9px] font-bold uppercase text-slate-400">${t('totalPooled')}</p>
+              <p class="text-xs font-extrabold text-slate-900 mt-1">${formatRs(totalPooled)}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center">
+              <p class="text-[9px] font-bold uppercase text-slate-400">${t('activeKomitis')}</p>
+              <p class="text-base font-extrabold text-brand-700 mt-0.5">${komitis.length}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center">
+              <p class="text-[9px] font-bold uppercase text-slate-400">${t('nextDraw')}</p>
+              <p class="text-[11px] font-extrabold text-slate-900 mt-1">${nextDate}</p>
+            </div>
+          </div>
+
+          <!-- Recent Activity Feed -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-0.5">${t('recentActivity')}</h3>
+            <div class="space-y-2">
+              ${recentActivity.slice(0, 3).map(a => `
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-xl ${a.color} flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${a.icon} text-xs"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-xs font-bold text-slate-800 truncate">${a.title}</p>
+                      <span class="text-[10px] text-slate-400 shrink-0">${a.time}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${a.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runMonthlyCollection() {
+      const k = getKomiti(selectedKomitiId);
+      const targets = k.members.filter(m => m.autoDebit && m.status === 'Pending');
+      const fallbackTargets = targets.length > 0 ? targets : k.members.filter(m => m.autoDebit);
+      const gross = fallbackTargets.length * k.monthlyAmount;
+      const takafulCut = Math.round(gross * 0.01);
+      const netEscrow = gross - takafulCut;
+
+      fallbackTargets.forEach(m => { m.status = 'Paid'; });
+      escrowVault.balance += netEscrow;
+      escrowVault.takafulReserve += takafulCut;
+
+      recentActivity.unshift({
+        id: 'a' + Date.now(),
+        icon: 'fa-arrow-down-to-bracket',
+        color: 'text-emerald-600 bg-emerald-50',
+        title: 'Collection + 1% Takaful Reserve',
+        desc: `${formatRs(netEscrow)} to Escrow & ${formatRs(takafulCut)} to Takaful Reserve`,
+        time: 'Just now'
+      });
+
+      showToast(`Collected ${formatRs(gross)} (${formatRs(takafulCut)} added to Takaful Reserve)!`);
+      render();
+    }
+
+    function disburseFromEscrow(customWinner = null, customAmount = null) {
+      const k = getKomiti(selectedKomitiId);
+      const amount = customAmount || (k.monthlyAmount * k.totalMembers);
+      const winner = customWinner || escrowVault.lastWinner;
+
+      if (escrowVault.balance < amount) {
+        showToast('Insufficient Escrow balance! Click "Run Collection" first.', 'warning');
+        return;
+      }
+      escrowVault.balance -= amount;
+      escrowVault.lastWinner = winner;
+
+      recentActivity.unshift({
+        id: 'a' + Date.now(),
+        icon: 'fa-paper-plane',
+        color: 'text-amber-600 bg-amber-50',
+        title: 'Escrow Payout Disbursed',
+        desc: `${formatRs(amount)} sent from Meezan Escrow to ${winner}`,
+        time: 'Just now'
+      });
+
+      showToast(`Disbursed ${formatRs(amount)} to ${winner} from Digi-Komiti Escrow!`);
+      render();
+    }
+
+    // =========================================================================
+    // 2. MY KOMITIS TAB
+    // =========================================================================
+    function renderMyKomitis(container) {
+      container.innerHTML = `
+        <div class="space-y-4 animate-fade-in">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">${t('myKomitisTitle')}</h2>
+              <p class="text-[11px] text-slate-500">${t('myKomitisSub')}</p>
+            </div>
+            <button onclick="switchTab('create')" class="text-[11px] font-bold bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-xl shadow-sm transition">
+              <i class="fa-solid fa-plus mr-1"></i>New
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${komitis.map(k => {
+              const pool = k.monthlyAmount * k.totalMembers;
+              const pct = Math.min(100, Math.round((k.currentMonth / k.totalMembers) * 100));
+              return `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center flex-wrap gap-1.5">
+                        <h3 class="text-sm font-extrabold text-slate-900">${k.name}</h3>
+                        <span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                          <i class="fa-solid fa-shield-halved mr-0.5"></i>99% Safe • Verified Payroll
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">${k.totalMembers} Members • Next Draw: <strong class="text-slate-700">${k.nextPayoutDate}</strong></p>
+                    </div>
+                    <span class="text-xs font-extrabold text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-1 rounded-xl shrink-0">
+                      ${formatRs(pool)}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
+                      <span>Cycle Progress (${k.currentMonth}/${k.totalMembers})</span>
+                      <span class="text-brand-700">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-brand-500 to-emerald-600 rounded-full" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="openAgreementModal('${k.id}')" class="text-[11px] font-bold py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">
+                      <i class="fa-solid fa-file-signature mr-1"></i>${t('viewAgreement')}
+                    </button>
+                    <button onclick="selectedKomitiId='${k.id}'; switchTab('ledger');" class="text-[11px] font-bold py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">
+                      <i class="fa-solid fa-book-open mr-1"></i>${t('openLedger')}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAgreementModal(komitiId) {
+      const k = getKomiti(komitiId);
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                <i class="fa-solid fa-file-contract text-sm"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">Digital Agreement & e-KYC</h3>
+                <p class="text-[10px] text-slate-500">${k.name}</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+              <div>
+                <p class="font-bold text-emerald-900">CNIC & Liveness Verification</p>
+                <p class="text-[10px] text-emerald-700 font-mono">42101-•••••••-1 • NADRA e-KYC</p>
+              </div>
+              <span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">Verified</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+              <div>
+                <p class="font-bold text-amber-900">Digital Guarantor / Co-Signer</p>
+                <p class="text-[10px] text-amber-700">Bilal Ahmed (Trust Score: 92/100)</p>
+              </div>
+              <span class="text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">Vouched</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px] text-slate-600 leading-relaxed">
+              <p class="font-bold text-slate-800">Digital Undertaking & Late Payment Rules:</p>
+              <p>• <strong>Shariah-Compliant Structure:</strong> Zero-interest mutual Qard-e-Hasana managed via Meezan Bank Escrow.</p>
+              <p>• <strong>Auto-Debit Consent:</strong> Installment of ${formatRs(k.monthlyAmount)} is debited on the verified salary date.</p>
+              <p>• <strong>Late Fee & Trust Score:</strong> Unexcused delays reduce Komiti Trust Score by 10 points and trigger the 1% Takaful Reserve Pool.</p>
+            </div>
+          </div>
+
+          <button onclick="closeModal(); showToast('Digital Agreement acknowledged & timestamped!');" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+            <i class="fa-solid fa-check-double mr-1.5"></i>Acknowledge & Sign Digitally
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 3. LUCKY DRAW TAB (PRIORITY DRAW TIER SYSTEM)
+    // =========================================================================
+    function renderLuckyDraw(container) {
+      const k = getKomiti(drawKomitiId);
+      const eligible = k.members.filter(m => !m.received);
+      const tier1 = eligible.filter(m => m.autoDebit);
+      const tier2 = eligible.filter(m => !m.autoDebit);
+
+      const drawPoolCount = drawPriorityFirst && tier1.length > 0 ? tier1.length : eligible.length;
+      const tierLabel = drawPriorityFirst && tier1.length > 0
+        ? 'Tier 1: Priority Pool (Salary Linked)'
+        : 'Tier 2: Standard Pool (Manual Payment)';
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-fade-in">
+          <div class="px-0.5">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('luckyDrawTitle')}</h2>
+            <p class="text-[11px] text-slate-500">${t('luckyDrawSub')}</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
+            <select onchange="drawKomitiId=this.value; render();" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">
+              ${komitis.map(item => `<option value="${item.id}" ${item.id === drawKomitiId ? 'selected' : ''}>${item.name} (${item.members.filter(m=>!m.received).length} eligible)</option>`).join('')}
+            </select>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-star text-amber-500 text-xs"></i>
+                <span class="text-xs font-bold text-slate-700">${t('drawPriorityToggle')}</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" ${drawPriorityFirst ? 'checked' : ''} onchange="drawPriorityFirst=this.checked; render();" class="sr-only peer" />
+                <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Animated Draw Stage -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-brand-700 to-emerald-900 rounded-2xl p-6 text-center text-white shadow-lg">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full mb-2">
+              <i class="fa-solid fa-crown"></i>${eligible.length > 0 ? tierLabel : 'Cycle Completed'}
+            </div>
+            <div id="winner-display" class="text-2xl font-extrabold tracking-tight py-4 px-2 bg-white/10 rounded-2xl border border-white/15 min-h-[82px] flex items-center justify-center">
+              ${eligible.length > 0 ? 'Ready to Draw?' : 'All Turns Completed!'}
+            </div>
+            <p id="winner-sub" class="text-xs text-emerald-100 mt-3">
+              Pool: <strong>${formatRs(k.monthlyAmount * k.totalMembers)}</strong> • Drawing from <strong>${drawPoolCount}</strong> member(s)
+            </p>
+            <button id="spin-btn" onclick="startLuckyDraw()" ${eligible.length === 0 ? 'disabled' : ''} class="mt-4 w-full py-3 rounded-xl font-extrabold text-sm shadow-md transition active:scale-95 ${eligible.length === 0 ? 'bg-slate-400 cursor-not-allowed text-slate-200' : 'bg-amber-400 hover:bg-amber-300 text-emerald-950'}">
+              <i class="fa-solid fa-shuffle mr-1.5"></i>${t('startDrawBtn')}
+            </button>
+          </div>
+
+          <!-- Tier 1: Priority Pool -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-star text-amber-500 mr-1"></i>Tier 1: Priority Pool (${tier1.length})</h3>
+              <span class="text-[9px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">1st Priority</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${tier1.length ? tier1.map(m => `<span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">${m.name} (${m.trustScore})</span>`).join('') : '<p class="text-[11px] text-slate-500">All Tier 1 priority members have received payouts.</p>'}
+            </div>
+          </div>
+
+          <!-- Tier 2: Standard Pool -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-slate-700">Tier 2: Standard Pool (${tier2.length})</h3>
+              <span class="text-[9px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Manual Payment</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${tier2.length ? tier2.map(m => `<span class="text-[11px] font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">${m.name} (${m.trustScore})</span>`).join('') : '<p class="text-[11px] text-slate-500">No remaining members in Tier 2.</p>'}
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <p class="text-[10px] text-slate-500">Move to <strong class="text-brand-700">Tier 1 Priority</strong> instantly.</p>
+              <button onclick="openMandateModal()" class="text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1.5 rounded-lg hover:bg-brand-100 transition shrink-0">
+                ${t('linkSalary')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startLuckyDraw() {
+      const k = getKomiti(drawKomitiId);
+      const eligible = k.members.filter(m => !m.received);
+      if (eligible.length === 0) return;
+
+      const tier1 = eligible.filter(m => m.autoDebit);
+      const drawPool = (drawPriorityFirst && tier1.length > 0) ? tier1 : eligible;
+
+      const display = document.getElementById('winner-display');
+      const sub = document.getElementById('winner-sub');
+      const btn = document.getElementById('spin-btn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Spinning Parchi...';
+      display.classList.add('animate-shuffle');
+
+      let count = 0;
+      const timer = setInterval(() => {
+        display.textContent = drawPool[Math.floor(Math.random() * drawPool.length)].name;
+        count++;
+        if (count >= 18) {
+          clearInterval(timer);
+          display.classList.remove('animate-shuffle');
+          const winner = drawPool[Math.floor(Math.random() * drawPool.length)];
+          winner.received = true;
+          const poolAmount = k.monthlyAmount * k.totalMembers;
+          escrowVault.lastWinner = winner.name;
+
+          display.innerHTML = `
+            <div class="flex flex-col items-center gap-1">
+              <span>🎉 ${winner.name}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold bg-amber-400 text-emerald-950 px-2 py-0.5 rounded-full">${winner.autoDebit ? '1st Priority' : 'Standard Pool'}</span>
+                <span class="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">Trust: ${winner.trustScore}/100</span>
+              </div>
+            </div>
+          `;
+          sub.innerHTML = `Turn #${winner.turn} Winner • Pool: <strong>${formatRs(poolAmount)}</strong>`;
+
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.5 } });
+          }
+
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i>Disburse from Digi-Komiti Escrow';
+          btn.onclick = () => {
+            disburseFromEscrow(winner.name, poolAmount);
+            btn.innerHTML = '<i class="fa-solid fa-rotate mr-1.5"></i>Refresh Draw Pools';
+            btn.onclick = () => render();
+          };
+          showToast(`Winner: ${winner.name}!`);
+        }
+      }, 85);
+    }
+
+    // =========================================================================
+    // 4. CREATE (+) TAB
+    // =========================================================================
+    function renderCreate(container) {
+      container.innerHTML = `
+        <div class="space-y-4 animate-fade-in">
+          <div class="px-0.5">
+            <h2 class="text-lg font-extrabold text-slate-900">${t('createTitle')}</h2>
+            <p class="text-[11px] text-slate-500">${t('createSub')}</p>
+          </div>
+
+          <form onsubmit="handleCreateSubmit(event)" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Komiti Name</label>
+              <input id="c-name" required type="text" placeholder="e.g., Karachi Developers Circle" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Amount (Rs.)</label>
+                <input id="c-amount" required type="number" min="1000" step="500" value="10000" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Total Members</label>
+                <input id="c-count" required type="number" min="2" max="24" value="6" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
+                <input id="c-date" required type="date" value="2027-01-01" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Method</label>
+                <select id="c-method" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
+                  <option value="Salary Auto-Debit">Salary Auto-Debit</option>
+                  <option value="Raast">Raast</option>
+                  <option value="JazzCash">JazzCash</option>
+                  <option value="Easypaisa">Easypaisa</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Governance & Risk Mitigation Toggles -->
+            <div class="p-3.5 rounded-2xl bg-brand-50 border border-brand-200 space-y-2.5">
+              ${[
+                { id: 'c-autodebit', icon: 'fa-shield-check text-brand-600', label: 'Enable Salary Auto-Debit Shield' },
+                { id: 'c-priority', icon: 'fa-star text-amber-500', label: 'Priority Draw for Linked Accounts' },
+                { id: 'c-guarantor', icon: 'fa-user-shield text-sky-600', label: 'Require Digital Guarantor / e-KYC' },
+                { id: 'c-takaful', icon: 'fa-hand-holding-heart text-emerald-700', label: '1% Takaful Protection Reserve' }
+              ].map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 ${idx > 0 ? 'pt-2 border-t border-brand-200/70' : ''}">
+                  <span class="text-[11px] font-bold text-slate-800"><i class="fa-solid ${item.icon} mr-1.5"></i>${item.label}</span>
+                  <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input id="${item.id}" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+
+            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition active:scale-[0.98]">
+              <i class="fa-solid fa-plus-circle mr-1.5"></i>${t('createBtn')}
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleCreateSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const monthlyAmount = parseInt(document.getElementById('c-amount').value, 10) || 10000;
+      const totalMembers = parseInt(document.getElementById('c-count').value, 10) || 6;
+      const nextPayoutDate = document.getElementById('c-date').value;
+      const paymentMethod = document.getElementById('c-method').value;
+      const autoDebitEnabled = document.getElementById('c-autodebit').checked;
+      const guarantorRequired = document.getElementById('c-guarantor').checked;
+      const takafulEnabled = document.getElementById('c-takaful').checked;
+
+      const names = ['Ali Raza (You)', 'Sana Khan', 'Bilal Ahmed', 'Ayesha Siddiqui', 'Usman Tariq', 'Fatima Noor'];
+      const members = Array.from({ length: totalMembers }, (_, i) => ({
+        id: 'nm_' + Date.now() + '_' + i,
+        name: names[i % names.length] + (i >= names.length ? ` ${i + 1}` : ''),
+        phone: `0300-${1000000 + i * 111111}`,
+        turn: i + 1,
+        status: i === 0 ? 'Paid' : 'Pending',
+        received: false,
+        autoDebit: autoDebitEnabled && i < Math.ceil(totalMembers / 2),
+        kyc: guarantorRequired ? true : i % 2 === 0,
+        trustScore: 95 - (i * 3),
+        guarantor: 'Verified Co-Signer',
+        proof: i === 0 ? 'AUTO-INIT' : ''
+      }));
+
+      const newKomiti = {
+        id: 'k' + Date.now(),
+        name, monthlyAmount, totalMembers, currentMonth: 1,
+        nextPayoutDate, paymentMethod, autoDebitEnabled, guarantorRequired, takafulEnabled,
+        status: 'Active', members
+      };
+
+      komitis.unshift(newKomiti);
+      selectedKomitiId = newKomiti.id;
+      drawKomitiId = newKomiti.id;
+      showToast(`"${name}" created & added to My Komitis!`);
+      switchTab('groups');
+    }
+
+    // =========================================================================
+    // 5. LEDGER TAB (HISAB-KITAB & TURN SWAP)
+    // =========================================================================
+    function renderLedger(container) {
+      const k = getKomiti(selectedKomitiId);
+      const paidCount = k.members.filter(m => m.status === 'Paid').length;
+      const pendingCount = k.members.length - paidCount;
+
+      container.innerHTML = `
+        <div class="space-y-3.5 animate-fade-in">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">${t('ledgerTitle')}</h2>
+              <p class="text-[11px] text-slate-500">${t('ledgerSub')}</p>
+            </div>
+            <button onclick="copyWhatsAppSummary()" class="text-[11px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition shrink-0">
+              <i class="fa-brands fa-whatsapp text-sm"></i>${t('copySummary')}
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm">
+            <select onchange="selectedKomitiId=this.value; render();" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">
+              ${komitis.map(item => `<option value="${item.id}" ${item.id === selectedKomitiId ? 'selected' : ''}>${item.name} — ${formatRs(item.monthlyAmount)}/mo</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase text-emerald-700">${t('paid')}</p>
+                <p class="text-xl font-extrabold text-emerald-800">${paidCount}</p>
+              </div>
+              <i class="fa-solid fa-circle-check text-2xl text-emerald-500/80"></i>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase text-amber-700">${t('pending')}</p>
+                <p class="text-xl font-extrabold text-amber-800">${pendingCount}</p>
+              </div>
+              <i class="fa-solid fa-clock text-2xl text-amber-500/80"></i>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${k.members.map(m => {
+              const isPaid = m.status === 'Paid';
+              return `
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="space-y-1">
+                      <div class="flex items-center flex-wrap gap-1.5">
+                        <h4 class="font-bold text-sm text-slate-800">${m.name}</h4>
+                        <span class="text-[9px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md">Turn #${m.turn}</span>
+                        <span class="text-[9px] font-bold border px-1.5 py-0.5 rounded-md ${getTrustBadgeColor(m.trustScore)}">
+                          Trust: ${m.trustScore}/100
+                        </span>
+                      </div>
+                      <div class="flex items-center flex-wrap gap-1">
+                        ${m.autoDebit ? `
+                          <span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md"><i class="fa-solid fa-bolt mr-0.5"></i>Auto-Debit Active</span>
+                          <span class="text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md"><i class="fa-solid fa-star mr-0.5"></i>Priority Draw</span>
+                        ` : ''}
+                        ${m.kyc ? `<span class="text-[9px] font-bold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-md"><i class="fa-solid fa-id-card mr-0.5"></i>e-KYC Verified</span>` : ''}
+                      </div>
+                      ${m.proof ? `<p class="text-[10px] text-emerald-700 font-medium"><i class="fa-solid fa-receipt mr-1"></i>${m.proof}</p>` : ''}
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                      ${m.status}
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="toggleMemberPaid('${m.id}')" class="text-[10px] font-semibold py-1.5 rounded-xl border transition ${isPaid ? 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100' : 'bg-brand-600 text-white border-brand-600 hover:bg-brand-700'}">
+                      ${isPaid ? 'Mark Pending' : 'Mark Paid'}
+                    </button>
+                    <button onclick="openProofModal('${m.id}')" class="text-[10px] font-semibold py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+                      <i class="fa-solid fa-upload mr-0.5"></i>${t('uploadProof')}
+                    </button>
+                    <button onclick="openSwapModal('${m.id}')" class="text-[10px] font-semibold py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                      <i class="fa-solid fa-right-left mr-0.5"></i>Swap
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleMemberPaid(memberId) {
+      const k = getKomiti(selectedKomitiId);
+      const m = k.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.status = m.status === 'Paid' ? 'Pending' : 'Paid';
+      showToast(`${m.name} marked as ${m.status}`, m.status === 'Paid' ? 'success' : 'warning');
+      render();
+    }
+
+    function openSwapModal(memberId) {
+      const k = getKomiti(selectedKomitiId);
+      const m1 = k.members.find(x => x.id === memberId);
+      const others = k.members.filter(x => x.id !== memberId);
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">Request Turn Swap</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-xs text-slate-600">Swap <strong>${m1.name}</strong>'s payout turn (<strong>Turn #${m1.turn}</strong>) with another member for emergency needs.</p>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Swap With Member</label>
+            <select id="swap-target" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-600">
+              ${others.map(o => `<option value="${o.id}">${o.name} (Turn #${o.turn})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
+            <span class="font-semibold text-amber-900"><i class="fa-solid fa-coins mr-1"></i>Convenience Fee</span>
+            <span class="font-extrabold text-amber-900">Rs. 200</span>
+          </div>
+
+          <button onclick="confirmTurnSwap('${m1.id}')" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
+            <i class="fa-solid fa-right-left mr-1.5"></i>Confirm Turn Swap (Rs. 200 Fee)
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmTurnSwap(m1Id) {
+      const k = getKomiti(selectedKomitiId);
+      const m1 = k.members.find(x => x.id === m1Id);
+      const m2Id = document.getElementById('swap-target').value;
+      const m2 = k.members.find(x => x.id === m2Id);
+      if (!m1 || !m2) return;
+
+      const temp = m1.turn;
+      m1.turn = m2.turn;
+      m2.turn = temp;
+
+      recentActivity.unshift({
+        id: 'a' + Date.now(),
+        icon: 'fa-right-left',
+        color: 'text-amber-600 bg-amber-50',
+        title: 'Turn Swap Completed',
+        desc: `${m1.name} ↔ ${m2.name} swapped turns (Rs. 200 fee)`,
+        time: 'Just now'
+      });
+
+      closeModal();
+      showToast(`Turns swapped: ${m1.name} (#${m1.turn}) ↔ ${m2.name} (#${m2.turn})!`);
+      render();
+    }
+
+    function openProofModal(memberId) {
+      const k = getKomiti(selectedKomitiId);
+      const m = k.members.find(x => x.id === memberId);
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">Upload Payment Proof</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-xs text-slate-500">Attach payment receipt for <strong>${m.name}</strong> (${formatRs(k.monthlyAmount)}).</p>
+          <div class="space-y-3">
+            <select id="p-channel" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+              <option value="Raast">Raast (Instant & Free)</option>
+              <option value="JazzCash">JazzCash</option>
+              <option value="Easypaisa">Easypaisa</option>
+              <option value="Salary Auto-Debit">Salary Auto-Debit</option>
+            </select>
+            <input id="p-tid" type="text" value="REF-${Math.floor(100000 + Math.random()*900000)}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono" />
+            <div class="border-2 border-dashed border-emerald-300 rounded-xl p-4 text-center bg-emerald-50/60">
+              <i class="fa-solid fa-file-circle-check text-2xl text-emerald-600 mb-1"></i>
+              <p class="text-xs font-medium text-slate-700">Preview ready: <span class="text-brand-700 font-semibold">receipt_verified.png</span></p>
+            </div>
+          </div>
+          <button onclick="saveProof('${m.id}')" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">
+            Verify & Mark Paid
+          </button>
+        </div>
+      `);
+    }
+
+    function saveProof(memberId) {
+      const k = getKomiti(selectedKomitiId);
+      const m = k.members.find(x => x.id === memberId);
+      const channel = document.getElementById('p-channel').value;
+      const tid = document.getElementById('p-tid').value.trim() || 'REF-001';
+      m.proof = `${tid} (${channel})`;
+      m.status = 'Paid';
+      closeModal();
+      showToast(`Proof verified for ${m.name}!`);
+      render();
+    }
+
+    function copyWhatsAppSummary() {
+      const k = getKomiti(selectedKomitiId);
+      const lines = [
+        `*${k.name} — Month ${k.currentMonth}/${k.totalMembers}*`,
+        `Installment: ${formatRs(k.monthlyAmount)}`,
+        `Total Pool: ${formatRs(k.monthlyAmount * k.totalMembers)}`,
+        `Escrow: ${escrowVault.title} (${escrowVault.bank})`,
+        `Takaful Reserve: ${formatRs(escrowVault.takafulReserve)}`,
+        ``,
+        ...k.members.map(m => `${m.status === 'Paid' ? '✅' : '⏳'} ${m.name} — Turn #${m.turn} | Trust: ${m.trustScore}/100`),
+        ``,
+        `_Generated via Digi-Komiti_`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp summary copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Boot App
+    render();
+  </script>
+</body>
+</html>
