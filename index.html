@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #F1F5F9; }
+    body { font-family: 'Inter', sans-serif; background-color: #E2E8F0; }
     .emerald-grad { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
     .admin-grad { background: linear-gradient(135deg, #0F172A 0%, #065F46 100%); }
     .tab-active { color: #059669; font-weight: 700; }
@@ -71,22 +71,25 @@
   </div>
 
   <!-- MAIN APP SCREEN -->
-  <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen bg-slate-50 relative shadow-xl">
+  <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen bg-slate-50 relative shadow-2xl">
     <!-- Top Header -->
     <header id="appHeader" class="emerald-grad text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md">
       <div class="flex items-center justify-between mb-3">
         <div>
           <div class="flex items-center gap-2">
-            <span id="dbStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400/25 border border-emerald-200/30 px-2 py-0.5 rounded-full">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400/25 border border-emerald-200/30 px-2 py-0.5 rounded-full">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> Supabase Live
             </span>
             <span id="roleBadge" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">Owner / Admin</span>
           </div>
           <h2 id="userNameDisplay" class="text-lg font-bold mt-1">Member</h2>
         </div>
-        <button onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
-          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleLang()" id="langBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full text-[11px] font-bold backdrop-blur">EN | اردو</button>
+          <button onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Parent Escrow Vault Card -->
@@ -109,7 +112,7 @@
     </header>
 
     <main class="px-4 py-4 space-y-4">
-      <!-- TAB 1: HOME / OVERVIEW -->
+      <!-- TAB 1: HOME -->
       <section id="tab-home" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
@@ -122,10 +125,10 @@
           </div>
         </div>
 
-        <div id="adminQuickRow" class="hidden grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm">
-            <p class="text-[10px] text-slate-300 font-semibold uppercase">Registered Members</p>
-            <p id="statTotalUsers" class="text-2xl font-extrabold mt-0.5">0</p>
+            <p class="text-[10px] text-slate-300 font-semibold uppercase">Escrow Collected</p>
+            <p id="statCollected" class="text-lg font-extrabold text-emerald-400 mt-1">Rs. 0</p>
           </div>
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
             <p class="text-[10px] text-emerald-800 font-semibold uppercase">1% Takaful Reserve</p>
@@ -133,15 +136,18 @@
           </div>
         </div>
 
-        <!-- Member Trust Score (for Member view) -->
-        <div id="memberTrustCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Your Komiti Trust Score</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-0.5"><span id="memberScore">80</span>/100</p>
-          </div>
-          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
-            <i class="fa-solid fa-check-circle mr-1"></i> Verified Member
-          </span>
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openAgreementModal()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+            <i class="fa-solid fa-file-signature text-emerald-600 text-base mb-1 block"></i>
+            <p class="text-xs font-bold text-slate-800">Digital Agreement</p>
+            <p class="text-[10px] text-slate-500">e-KYC & Terms</p>
+          </button>
+          <button onclick="copyWhatsAppSummary()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-base mb-1 block"></i>
+            <p class="text-xs font-bold text-slate-800">WhatsApp Report</p>
+            <p class="text-[10px] text-slate-500">Copy Pool Summary</p>
+          </button>
         </div>
 
         <!-- Live Backend Activity Log -->
@@ -155,7 +161,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: KOMITIS (CREATE & LIST) -->
+      <!-- TAB 2: KOMITIS -->
       <section id="tab-komitis" class="hidden space-y-4">
         <div id="adminCreateKomiti" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
           <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
@@ -190,12 +196,12 @@
         </div>
       </section>
 
-      <!-- TAB 3: MEMBERS & DRAW -->
+      <!-- TAB 3: MEMBERS & LUCKY DRAW -->
       <section id="tab-members" class="hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-bold text-slate-800">
-              <i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Registered Members
+              <i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Registered Members (<span id="statTotalUsers">0</span>)
             </h3>
             <button onclick="loadAllUsers()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
           </div>
@@ -204,11 +210,11 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-          <h3 class="text-sm font-bold text-slate-800 mb-2">
-            <i class="fa-solid fa-dice text-emerald-600 mr-1.5"></i> Priority Lucky Draw
+        <div id="adminDrawBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">
+            <i class="fa-solid fa-dice text-emerald-600 mr-1.5"></i> Owner Priority Lucky Draw
           </h3>
-          <p class="text-xs text-slate-500 mb-3">Pick a transparent winner from registered members.</p>
+          <p class="text-xs text-slate-500 mb-3">Transparent random draw exclusively controlled by Owner.</p>
           <button onclick="runLuckyDraw()" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm shadow">
             Run Lucky Draw Now
           </button>
@@ -216,13 +222,13 @@
         </div>
       </section>
 
-      <!-- TAB 4: PARENT ESCROW SETTINGS (ADMIN EDIT) -->
+      <!-- TAB 4: ESCROW SETTINGS & LEDGER (ADMIN ONLY) -->
       <section id="tab-settings" class="hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
           <h3 class="text-sm font-bold text-slate-800 mb-1">
-            <i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Edit Parent Escrow Account
+            <i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Parent Escrow Account
           </h3>
-          <p class="text-xs text-slate-500 mb-3">Updates reflect instantly in Supabase for all members.</p>
+          <p class="text-xs text-slate-500 mb-3">Update your Meezan Bank Parent Account (synced to Supabase).</p>
           <form onsubmit="saveEscrowSettings(event)" class="space-y-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bank Name</label>
@@ -245,24 +251,74 @@
             </button>
           </form>
         </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">
+            <i class="fa-solid fa-money-bill-transfer text-emerald-600 mr-1.5"></i> Record Incoming Escrow Payment
+          </h3>
+          <p class="text-xs text-slate-500 mb-3">Log payments received in your Parent Account against a Komiti.</p>
+          <form onsubmit="recordPayment(event)" class="space-y-3">
+            <input type="text" id="payKomiti" required placeholder="Komiti Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            <input type="number" id="payAmount" required placeholder="Amount Received (Rs.)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            <button type="submit" class="w-full py-2.5 rounded-xl emerald-grad text-white font-semibold text-sm shadow">
+              Add to Escrow Ledger
+            </button>
+          </form>
+          <div id="ledgerList" class="mt-3 space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACCOUNT -->
+      <section id="tab-account" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+          <div class="w-14 h-14 emerald-grad rounded-full mx-auto flex items-center justify-center text-white text-xl font-bold mb-2">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <h3 id="accName" class="text-base font-bold text-slate-900">Member</h3>
+          <p id="accEmail" class="text-xs text-slate-500">email@example.com</p>
+          <p id="accRole" class="inline-block mt-2 text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">MEMBER</p>
+        </div>
+
+        <button onclick="openAgreementModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800">
+          <span><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> View Digital Agreement & e-KYC</span>
+          <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+        </button>
+
+        <button onclick="handleSignOut()" class="w-full bg-red-50 text-red-700 border border-red-200 p-3.5 rounded-2xl font-bold text-sm">
+          <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sign Out
+        </button>
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-2 py-2 flex justify-around z-50">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[11px] tab-active px-3 py-1">
+    <!-- Bottom Navigation (5 Tabs) -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-1 py-2 flex justify-around z-50">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[10px] tab-active px-2 py-1">
         <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
       </button>
-      <button onclick="switchTab('komitis')" id="nav-komitis" class="flex flex-col items-center text-[11px] text-slate-400 px-3 py-1">
+      <button onclick="switchTab('komitis')" id="nav-komitis" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-layer-group text-base mb-0.5"></i><span>Komitis</span>
       </button>
-      <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center text-[11px] text-slate-400 px-3 py-1">
+      <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-users text-base mb-0.5"></i><span>Members</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="hidden flex flex-col items-center text-[11px] text-slate-400 px-3 py-1">
-        <i class="fa-solid fa-gear text-base mb-0.5"></i><span>Escrow</span>
+      <button onclick="switchTab('settings')" id="nav-settings" class="hidden flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-building-columns text-base mb-0.5"></i><span>Escrow</span>
+      </button>
+      <button onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-user text-base mb-0.5"></i><span>Account</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Agreement Modal -->
+  <div id="agreementModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-2">Digital Komiti Agreement</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        By joining Digi-Komiti, every member agrees to deposit monthly contributions into the designated Meezan Bank Parent Escrow Vault before the 5th of each month. A 1% Takaful Protection Reserve applies to mitigate default risk. Priority Draw eligibility requires linked salary/auto-debit verification.
+      </p>
+      <button onclick="document.getElementById('agreementModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm">I Understand & Accept</button>
+    </div>
   </div>
 
   <script>
@@ -273,6 +329,9 @@
     let currentUser = null;
     let currentRole = 'member';
     let cachedUsers = [];
+    let cachedKomitis = [];
+    let escrowLedger = JSON.parse(localStorage.getItem('dk_ledger') || '[]');
+    let isUrdu = false;
 
     function logActivity(msg) {
       const el = document.getElementById('activityLog');
@@ -283,8 +342,26 @@
       el.prepend(p);
     }
 
+    function toggleLang() {
+      isUrdu = !isUrdu;
+      document.documentElement.dir = isUrdu ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = isUrdu ? 'اردو | EN' : 'EN | اردو';
+    }
+
+    function openAgreementModal() {
+      document.getElementById('agreementModal').classList.remove('hidden');
+    }
+
+    function copyWhatsAppSummary() {
+      const total = cachedKomitis.reduce((sum, k) => sum + (k.monthly_amount * k.total_members), 0);
+      const collected = escrowLedger.reduce((sum, x) => sum + x.amount, 0);
+      const msg = `*Digi-Komiti Summary*\nActive Komitis: ${cachedKomitis.length}\nTotal Pool: Rs. ${total.toLocaleString()}\nEscrow Collected: Rs. ${collected.toLocaleString()}\n1% Takaful Reserve: Rs. ${Math.round(total * 0.01).toLocaleString()}\nBank: ${document.getElementById('dispBankName').textContent}`;
+      navigator.clipboard?.writeText(msg);
+      alert('WhatsApp summary copied!');
+    }
+
     function switchTab(tab) {
-      ['home', 'komitis', 'members', 'settings'].forEach(t => {
+      ['home', 'komitis', 'members', 'settings', 'account'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const nav = document.getElementById(`nav-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tab);
@@ -307,7 +384,6 @@
       const tSi = document.getElementById('tabSignIn');
       const tSu = document.getElementById('tabSignUp');
       document.getElementById('authMsg').className = 'hidden';
-
       if (tab === 'signin') {
         siForm.classList.remove('hidden'); suForm.classList.add('hidden');
         tSi.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700';
@@ -325,10 +401,8 @@
       const phone = document.getElementById('suPhone').value.trim();
       const email = document.getElementById('suEmail').value.trim();
       const password = document.getElementById('suPassword').value;
-
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) return showAuthMsg(error.message);
-
       if (data.user) {
         await supabaseClient.from('profiles').insert({
           id: data.user.id, full_name: name, phone, role: 'member', trust_score: 80
@@ -366,34 +440,33 @@
         .single();
 
       currentRole = profile?.role || 'member';
-      document.getElementById('userNameDisplay').textContent = profile?.full_name || currentUser.email;
-      logActivity(`Logged in as ${currentRole.toUpperCase()}: ${currentUser.email}`);
+      const displayName = profile?.full_name || currentUser.email;
+      document.getElementById('userNameDisplay').textContent = displayName;
+      document.getElementById('accName').textContent = displayName;
+      document.getElementById('accEmail').textContent = currentUser.email;
+      document.getElementById('accRole').textContent = currentRole === 'admin' ? 'OWNER / ADMIN' : 'VERIFIED MEMBER';
 
       const isAdmin = currentRole === 'admin';
       document.getElementById('appHeader').className = `${isAdmin ? 'admin-grad' : 'emerald-grad'} text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md`;
       document.getElementById('roleBadge').classList.toggle('hidden', !isAdmin);
-      document.getElementById('adminQuickRow').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminCreateKomiti').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminDrawBox').classList.toggle('hidden', !isAdmin);
       document.getElementById('nav-settings').classList.toggle('hidden', !isAdmin);
-      document.getElementById('memberTrustCard').classList.toggle('hidden', isAdmin);
-      if (!isAdmin) document.getElementById('memberScore').textContent = profile?.trust_score ?? 80;
 
+      logActivity(`Logged in as ${currentRole.toUpperCase()}: ${currentUser.email}`);
       loadSettings();
       loadKomitis();
       loadAllUsers();
+      renderLedger();
     }
 
     async function loadSettings() {
-      const { data, error } = await supabaseClient.from('settings').select('*').eq('id', 1).single();
-      if (error || !data) {
-        logActivity('Escrow settings table not found (using defaults).');
-        return;
-      }
+      const { data } = await supabaseClient.from('settings').select('*').eq('id', 1).single();
+      if (!data) return;
       document.getElementById('dispBankName').textContent = data.bank_name;
       document.getElementById('dispAccountTitle').textContent = data.account_title;
       document.getElementById('dispIban').textContent = data.iban;
       document.getElementById('dispRaast').textContent = data.raast_id;
-
       document.getElementById('setBankName').value = data.bank_name;
       document.getElementById('setAccountTitle').value = data.account_title;
       document.getElementById('setIban').value = data.iban;
@@ -414,7 +487,31 @@
       if (error) return alert('Error: ' + error.message);
       logActivity('Updated Parent Escrow Account in Supabase!');
       loadSettings();
-      alert('Parent Account updated in Cloud!');
+      alert('Parent Account saved!');
+    }
+
+    function recordPayment(e) {
+      e.preventDefault();
+      const komiti = document.getElementById('payKomiti').value.trim();
+      const amount = parseInt(document.getElementById('payAmount').value, 10);
+      escrowLedger.unshift({ komiti, amount, date: new Date().toLocaleDateString() });
+      localStorage.setItem('dk_ledger', JSON.stringify(escrowLedger));
+      e.target.reset();
+      logActivity(`Recorded Rs. ${amount.toLocaleString()} for "${komiti}"`);
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const total = escrowLedger.reduce((sum, x) => sum + x.amount, 0);
+      document.getElementById('statCollected').textContent = 'Rs. ' + total.toLocaleString();
+      const el = document.getElementById('ledgerList');
+      if (!el) return;
+      el.innerHTML = escrowLedger.map(x => `
+        <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg border border-slate-100">
+          <span><strong>${x.komiti}</strong> <span class="text-slate-400">(${x.date})</span></span>
+          <span class="font-bold text-emerald-700">+Rs. ${x.amount.toLocaleString()}</span>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-center">No escrow payments logged yet.</p>';
     }
 
     async function loadAllUsers() {
@@ -423,11 +520,7 @@
         .from('profiles')
         .select('full_name, phone, role, trust_score')
         .order('created_at', { ascending: false });
-
-      if (error) {
-        el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`;
-        return;
-      }
+      if (error) { el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`; return; }
       cachedUsers = data || [];
       document.getElementById('statTotalUsers').textContent = cachedUsers.length;
       el.innerHTML = cachedUsers.map(u => `
@@ -439,7 +532,7 @@
           <span class="text-[11px] font-bold text-emerald-700">Score: ${u.trust_score ?? 80}</span>
         </div>
       `).join('') || '<p class="text-xs text-slate-400 text-center py-3">No members yet.</p>';
-      logActivity(`Loaded ${cachedUsers.length} member(s) from profiles table.`);
+      logActivity(`Loaded ${cachedUsers.length} member(s).`);
     }
 
     function runLuckyDraw() {
@@ -448,7 +541,7 @@
       const winner = cachedUsers[Math.floor(Math.random() * cachedUsers.length)];
       res.classList.remove('hidden');
       res.innerHTML = `<p class="text-[10px] uppercase font-bold text-amber-700">Selected Winner</p><p class="text-base font-extrabold text-slate-900 mt-0.5">🎉 ${winner.full_name || 'Member'}</p>`;
-      logActivity(`Lucky Draw Winner selected: ${winner.full_name || 'Member'}`);
+      logActivity(`Lucky Draw Winner: ${winner.full_name || 'Member'}`);
     }
 
     async function createKomiti(e) {
@@ -457,12 +550,10 @@
       const monthly_amount = parseInt(document.getElementById('kAmount').value, 10);
       const total_members = parseInt(document.getElementById('kMembers').value, 10);
       const priority_draw = document.getElementById('kPriority').checked;
-
       const { error } = await supabaseClient.from('komitis').insert({
         name, monthly_amount, total_members, admin_id: currentUser.id, priority_draw
       });
       if (error) return alert('Error: ' + error.message);
-
       e.target.reset();
       logActivity(`Created Komiti "${name}" in Supabase!`);
       loadKomitis();
@@ -474,25 +565,13 @@
         .from('komitis')
         .select('*')
         .order('created_at', { ascending: false });
-
-      if (error) {
-        listEl.innerHTML = `<p class="text-xs text-red-500 text-center py-4">${error.message}</p>`;
-        return;
-      }
-      const list = data || [];
-      let totalPool = 0;
-      list.forEach(k => totalPool += (k.monthly_amount * k.total_members));
-
-      document.getElementById('statTotalKomitis').textContent = list.length;
+      if (error) { listEl.innerHTML = `<p class="text-xs text-red-500 text-center py-4">${error.message}</p>`; return; }
+      cachedKomitis = data || [];
+      const totalPool = cachedKomitis.reduce((s, k) => s + (k.monthly_amount * k.total_members), 0);
+      document.getElementById('statTotalKomitis').textContent = cachedKomitis.length;
       document.getElementById('statTotalPool').textContent = 'Rs. ' + totalPool.toLocaleString();
       document.getElementById('statTakaful').textContent = 'Rs. ' + Math.round(totalPool * 0.01).toLocaleString();
-
-      if (list.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No komitis yet. Create your first one above!</p>`;
-        return;
-      }
-
-      listEl.innerHTML = list.map(k => `
+      listEl.innerHTML = cachedKomitis.map(k => `
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
           <div class="flex items-start justify-between">
             <div>
@@ -503,15 +582,12 @@
           </div>
           <p class="text-[11px] font-semibold text-emerald-700 mt-2">Total Pool: Rs. ${(k.monthly_amount * k.total_members).toLocaleString()}</p>
         </div>
-      `).join('');
-      logActivity(`Loaded ${list.length} active komiti(s) from Supabase.`);
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-4">No komitis yet. Create one above!</p>';
+      logActivity(`Loaded ${cachedKomitis.length} active komiti(s).`);
     }
 
     supabaseClient.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        currentUser = data.session.user;
-        showApp();
-      }
+      if (data.session) { currentUser = data.session.user; showApp(); }
     });
   </script>
 </body>
