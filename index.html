@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Digi-Komiti – Smart Digital ROSCA</title>
+  <meta name="theme-color" content="#059669" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #E2E8F0; }
+    .emerald-grad { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
+    .admin-grad { background: linear-gradient(135deg, #0F172A 0%, #065F46 100%); }
+    .tab-active { color: #059669; font-weight: 700; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 emerald-grad rounded-2xl mx-auto flex items-center justify-center text-white text-2xl shadow-lg mb-3">
+          <i class="fa-solid fa-handshake"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Digi-Komiti</h1>
+        <p class="text-sm text-slate-500 mt-1">Smart Digital ROSCA • Meezan Escrow</p>
+      </div>
+
+      <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+        <button type="button" onclick="switchAuthTab('signin')" id="tabSignIn" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700">Sign In</button>
+        <button type="button" onclick="switchAuthTab('signup')" id="tabSignUp" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500">Create Account</button>
+      </div>
+
+      <div id="authMsg" class="hidden mb-4 p-3 rounded-xl text-xs font-medium break-words"></div>
+
+      <form id="signInForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input type="email" id="siEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="you@example.com">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input type="password" id="siPassword" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="••••••••">
+        </div>
+        <button type="button" id="siBtn" onclick="handleSignIn()" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md active:scale-95 transition">Sign In to Digi-Komiti</button>
+      </form>
+
+      <form id="signUpForm" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input type="text" id="suName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="e.g. Ali Raza">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+          <input type="tel" id="suPhone" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="03XX-XXXXXXX">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input type="email" id="suEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="you@example.com">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input type="password" id="suPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Min 6 characters">
+        </div>
+        <button type="button" id="suBtn" onclick="handleSignUp()" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md active:scale-95 transition">Create Free Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen bg-slate-50 relative shadow-2xl">
+    <header id="appHeader" class="emerald-grad text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-400/25 border border-emerald-200/30 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> Supabase Live
+            </span>
+            <span id="roleBadge" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">Owner / Admin</span>
+          </div>
+          <h2 id="userNameDisplay" class="text-lg font-bold mt-1">Member</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleLang()" id="langBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full text-[11px] font-bold backdrop-blur">EN | اردو</button>
+          <button type="button" onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white/15 backdrop-blur rounded-2xl p-3.5 border border-white/20">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Parent Escrow Vault</p>
+            <p id="dispBankName" class="text-base font-extrabold mt-0.5">Meezan Bank Limited</p>
+            <p id="dispAccountTitle" class="text-xs text-emerald-100 font-medium">Digi-Komiti Escrow</p>
+            <p id="dispIban" class="text-[11px] font-mono text-white/90 mt-1">PKXX MEZN •••• •••• 4821</p>
+          </div>
+          <div class="text-right">
+            <span class="bg-emerald-400/30 text-white text-[10px] font-bold px-2 py-1 rounded-full border border-emerald-200/40 block mb-1.5">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Shariah Safe
+            </span>
+            <span id="dispRaast" class="text-[10px] text-emerald-100 block">digikomiti@mezan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 py-4 space-y-4">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] text-slate-500 font-semibold uppercase">Active Komitis</p>
+            <p id="statTotalKomitis" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <p class="text-[11px] text-slate-500 font-semibold uppercase">Total Pool Value</p>
+            <p id="statTotalPool" class="text-lg font-extrabold text-slate-900 mt-1">Rs. 0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[10px] text-slate-300 font-semibold uppercase">Escrow Collected</p>
+            <p id="statCollected" class="text-lg font-extrabold text-emerald-400 mt-1">Rs. 0</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+            <p class="text-[10px] text-emerald-800 font-semibold uppercase">1% Takaful Reserve</p>
+            <p id="statTakaful" class="text-lg font-extrabold text-emerald-700 mt-1">Rs. 0</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="openKycModal()" id="homeKycBtn" class="w-full emerald-grad text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between">
+          <div class="text-left">
+            <p class="text-sm font-extrabold"><i class="fa-solid fa-id-card mr-1.5"></i> Complete e-KYC Verification</p>
+            <p id="homeKycSub" class="text-[11px] text-emerald-100">Verify CNIC & earn +15 Trust Score</p>
+          </div>
+          <span id="homeKycBadge" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full">PENDING</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openAgreementModal()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+            <i class="fa-solid fa-file-signature text-emerald-600 text-base mb-1 block"></i>
+            <p class="text-xs font-bold text-slate-800">Digital Agreement</p>
+            <p class="text-[10px] text-slate-500">Rules & Terms</p>
+          </button>
+          <button type="button" onclick="copyWhatsAppSummary()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-base mb-1 block"></i>
+            <p class="text-xs font-bold text-slate-800">WhatsApp Report</p>
+            <p class="text-[10px] text-slate-500">Copy Pool Summary</p>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-server text-emerald-600"></i> Live Backend Activity Log
+          </h3>
+          <div id="activityLog" class="space-y-1.5 text-[11px] font-mono text-slate-600 max-h-36 overflow-y-auto">
+            <p>• Connected to Supabase Cloud...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KOMITIS -->
+      <section id="tab-komitis" class="hidden space-y-4">
+        <div id="adminCreateKomiti" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-emerald-600"></i> Create New Digital Komiti
+          </h3>
+          <form id="createKomitiForm" class="space-y-3">
+            <input type="text" id="kName" required placeholder="Komiti Name (e.g. DHA Friends Pool)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="kAmount" required placeholder="Monthly Rs." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <input type="number" id="kMembers" required placeholder="Total Members" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600">
+              <input type="checkbox" id="kPriority" checked class="rounded text-emerald-600">
+              Enable Priority Draw for Salary-Linked Members
+            </label>
+            <button type="button" onclick="createKomiti()" class="w-full py-2.5 rounded-xl admin-grad text-white font-semibold text-sm shadow">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Save Komiti to Supabase
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">
+              <i class="fa-solid fa-layer-group text-emerald-600 mr-1.5"></i> Active Komitis (Join & Pay)
+            </h3>
+            <button type="button" onclick="loadKomitis()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div id="komitiList" class="space-y-3">
+            <p class="text-xs text-slate-400 text-center py-4">Loading komitis...</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-2">
+            <i class="fa-solid fa-receipt text-emerald-600 mr-1.5"></i> My Payment Proofs
+          </h3>
+          <div id="myPaymentsList" class="space-y-2 text-xs">
+            <p class="text-slate-400 text-center py-2">No payments submitted yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MEMBERS & LUCKY DRAW -->
+      <section id="tab-members" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">
+              <i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Registered Members (<span id="statTotalUsers">0</span>)
+            </h3>
+            <button type="button" onclick="loadAllUsers()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div id="usersList" class="space-y-2">
+            <p class="text-xs text-slate-400 text-center py-3">Loading members...</p>
+          </div>
+        </div>
+
+        <div id="adminDrawBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">
+            <i class="fa-solid fa-dice text-emerald-600 mr-1.5"></i> Owner Priority Lucky Draw
+          </h3>
+          <p class="text-xs text-slate-500 mb-3">Transparent random draw exclusively controlled by Owner.</p>
+          <button type="button" onclick="runLuckyDraw()" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm shadow">
+            Run Lucky Draw Now
+          </button>
+          <div id="drawResult" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ESCROW SETTINGS & PROOF APPROVAL (ADMIN ONLY) -->
+      <section id="tab-settings" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-800">
+              <i class="fa-solid fa-file-circle-check text-emerald-600 mr-1.5"></i> Submitted Payment Proofs
+            </h3>
+            <button type="button" onclick="loadPayments()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+          <div id="adminPaymentsList" class="space-y-2.5 text-xs">
+            <p class="text-slate-400 text-center py-2">No payment proofs yet.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">
+            <i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Parent Escrow Account
+          </h3>
+          <p class="text-xs text-slate-500 mb-3">Update your Meezan Bank Parent Account (synced to Supabase).</p>
+          <form class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bank Name</label>
+              <input type="text" id="setBankName" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Account Title</label>
+              <input type="text" id="setAccountTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">IBAN / Account Number</label>
+              <input type="text" id="setIban" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Raast ID</label>
+              <input type="text" id="setRaast" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <button type="button" onclick="saveEscrowSettings()" class="w-full py-2.5 rounded-xl admin-grad text-white font-semibold text-sm shadow">
+              Save Parent Account to Cloud
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACCOUNT -->
+      <section id="tab-account" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 text-center">
+          <div class="w-14 h-14 emerald-grad rounded-full mx-auto flex items-center justify-center text-white text-xl font-bold mb-2">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <h3 id="accName" class="text-base font-bold text-slate-900">Member</h3>
+          <p id="accEmail" class="text-xs text-slate-500">email@example.com</p>
+          <div class="flex items-center justify-center gap-2 mt-2">
+            <p id="accRole" class="inline-block text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">MEMBER</p>
+            <p id="accScore" class="inline-block text-[10px] font-extrabold uppercase bg-slate-100 text-slate-800 px-3 py-1 rounded-full">Score: 50</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="openKycModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200 flex items-center justify-between text-sm font-bold text-emerald-700">
+          <span><i class="fa-solid fa-id-card mr-2"></i> Complete / View e-KYC (+15 Score)</span>
+          <i class="fa-solid fa-chevron-right text-emerald-500 text-xs"></i>
+        </button>
+
+        <button type="button" onclick="openAgreementModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800">
+          <span><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> View Digital Agreement</span>
+          <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+        </button>
+
+        <button type="button" onclick="handleSignOut()" class="w-full bg-red-50 text-red-700 border border-red-200 p-3.5 rounded-2xl font-bold text-sm">
+          <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sign Out
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-1 py-2 flex justify-around z-40">
+      <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[10px] tab-active px-2 py-1">
+        <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
+      </button>
+      <button type="button" onclick="switchTab('komitis')" id="nav-komitis" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-layer-group text-base mb-0.5"></i><span>Komitis</span>
+      </button>
+      <button type="button" onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-users text-base mb-0.5"></i><span>Members</span>
+      </button>
+      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="hidden flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-building-columns text-base mb-0.5"></i><span>Escrow</span>
+      </button>
+      <button type="button" onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+        <i class="fa-solid fa-user text-base mb-0.5"></i><span>Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Agreement Modal -->
+  <div id="agreementModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-2">Digital Komiti Agreement</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        By joining Digi-Komiti, every member agrees to deposit monthly contributions into the designated Meezan Bank Parent Escrow Vault before the 5th of each month. A 1% Takaful Protection Reserve applies to mitigate default risk. Priority Draw eligibility requires linked salary/auto-debit verification.
+      </p>
+      <button type="button" onclick="document.getElementById('agreementModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm">I Understand & Accept</button>
+    </div>
+  </div>
+
+  <!-- BUILT-IN e-KYC MODAL -->
+  <div id="kycModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="admin-grad text-white p-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">e-KYC Verification</h3>
+          <p class="text-[11px] text-emerald-300">Verify identity & earn +15 Trust Score</p>
+        </div>
+        <button type="button" onclick="closeKycModal()" class="text-white/80 hover:text-white text-lg px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">Current Trust Score</span>
+          <span id="kycModalScore" class="text-sm font-extrabold text-emerald-700">50 / 100</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name (as per CNIC)</label>
+          <input type="text" id="kycName" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Ali Raza">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">CNIC Number</label>
+          <input type="text" id="kycCnic" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="42101-1234567-1">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Active Mobile Number</label>
+          <input type="tel" id="kycPhone" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="03XX-XXXXXXX">
+        </div>
+        <p id="kycMsg" class="hidden text-xs font-semibold text-center"></p>
+        <button type="button" id="kycSubmitBtn" onclick="submitKYC()" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow">
+          Verify & Submit e-KYC (+15 Points)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENT & PROOF UPLOAD MODAL -->
+  <div id="payModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="emerald-grad text-white p-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Pay & Upload Proof</h3>
+          <p id="payModalKomitiName" class="text-[11px] text-emerald-100">Komiti Name</p>
+        </div>
+        <button type="button" onclick="closePayModal()" class="text-white/80 hover:text-white text-lg px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+          <p class="font-bold text-emerald-900"><i class="fa-solid fa-building-columns mr-1"></i> Send Payment To:</p>
+          <p id="payBankInfo" class="text-slate-700 font-medium">Meezan Bank Limited</p>
+          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-emerald-100">
+            <span id="payIbanCopy" class="font-mono text-[11px] text-slate-800">PKXX MEZN</span>
+            <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('payIbanCopy').textContent); alert('IBAN Copied!')" class="text-[10px] font-bold text-emerald-700">COPY</button>
+          </div>
+          <p id="payRaastInfo" class="text-[11px] text-slate-600">Raast: digikomiti@mezan</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (Rs.)</label>
+          <input type="number" id="payAmountInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Transaction ID / Reference #</label>
+          <input type="text" id="payTrxId" placeholder="e.g. 1234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Screenshot / Receipt</label>
+          <input type="file" id="payProofFile" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700">
+        </div>
+        <p id="payMsg" class="hidden text-xs font-semibold text-center"></p>
+        <button type="button" id="paySubmitBtn" onclick="submitPaymentProof()" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow">
+          Submit Payment Proof
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROOF IMAGE PREVIEW MODAL -->
+  <div id="imgPreviewModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <img id="imgPreviewEl" src="" alt="Payment Proof" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl bg-white" />
+  </div>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      alert('Error: ' + msg + ' (line ' + line + ')');
+    };
+
+    const SUPABASE_URL = 'https://oindcchgjbryiayftwph.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_jgVr1RVTxcQcRSag1qjBbg_5v2GwjDq';
+    let supabaseClient = null;
+
+    if (typeof window.supabase !== 'undefined') {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } else {
+      alert('Supabase library load nahi hui! Apna internet check karke Hard Refresh karein.');
+    }
+
+    let currentUser = null;
+    let currentProfile = null;
+    let currentRole = 'member';
+    let cachedUsers = [];
+    let cachedKomitis = [];
+    let joinedKomitiIds = new Set();
+    let cachedPayments = [];
+    let activePayKomiti = null;
+    let isUrdu = false;
+
+    function logActivity(msg) {
+      const el = document.getElementById('activityLog');
+      if (!el) return;
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const p = document.createElement('p');
+      p.textContent = '[' + time + '] ' + msg;
+      el.prepend(p);
+    }
+
+    function toggleLang() {
+      isUrdu = !isUrdu;
+      document.documentElement.dir = isUrdu ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = isUrdu ? 'اردو | EN' : 'EN | اردو';
+    }
+
+    function openAgreementModal() {
+      document.getElementById('agreementModal').classList.remove('hidden');
+    }
+
+    function openKycModal() {
+      const msg = document.getElementById('kycMsg');
+      msg.className = 'hidden text-xs font-semibold text-center';
+      const score = (currentProfile && currentProfile.trust_score != null) ? currentProfile.trust_score : 50;
+      document.getElementById('kycModalScore').textContent = score + ' / 100';
+      document.getElementById('kycName').value = (currentProfile && currentProfile.full_name) || '';
+      document.getElementById('kycPhone').value = (currentProfile && currentProfile.phone) || '';
+      document.getElementById('kycCnic').value = (currentProfile && currentProfile.cnic) || '';
+      const btn = document.getElementById('kycSubmitBtn');
+      if (currentProfile && currentProfile.kyc_verified) {
+        btn.disabled = true;
+        btn.textContent = 'e-KYC Already Verified ✓';
+        btn.className = 'w-full py-3 rounded-xl bg-slate-200 text-slate-600 font-bold text-sm cursor-not-allowed';
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Submit e-KYC (+15 Points)';
+        btn.className = 'w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow';
+      }
+      document.getElementById('kycModal').classList.remove('hidden');
+    }
+
+    function closeKycModal() {
+      document.getElementById('kycModal').classList.add('hidden');
+    }
+
+    async function submitKYC() {
+      const name = document.getElementById('kycName').value.trim();
+      const cnic = document.getElementById('kycCnic').value.trim();
+      const phone = document.getElementById('kycPhone').value.trim();
+      const msg = document.getElementById('kycMsg');
+      if (!name || !cnic || !phone) {
+        msg.textContent = 'Please fill all fields.';
+        msg.className = 'text-xs font-semibold text-center text-red-600';
+        return;
+      }
+      if (currentProfile && currentProfile.kyc_verified) return;
+
+      const baseScore = (currentProfile && currentProfile.trust_score != null) ? currentProfile.trust_score : 50;
+      const newScore = Math.min(baseScore + 15, 100);
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ full_name: name, cnic: cnic, phone: phone, kyc_verified: true, trust_score: newScore, kyc_submitted_at: new Date().toISOString() })
+        .eq('id', currentUser.id);
+
+      if (error) {
+        msg.textContent = 'Error: ' + error.message;
+        msg.className = 'text-xs font-semibold text-center text-red-600';
+      } else {
+        currentProfile = Object.assign({}, currentProfile, { full_name: name, cnic: cnic, phone: phone, kyc_verified: true, trust_score: newScore });
+        document.getElementById('kycModalScore').textContent = newScore + ' / 100';
+        document.getElementById('accScore').textContent = 'Score: ' + newScore;
+        document.getElementById('homeKycBadge').textContent = 'VERIFIED ✓';
+        document.getElementById('homeKycBadge').className = 'bg-white text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = 'CNIC Verified • Score: ' + newScore + '/100';
+        msg.textContent = 'e-KYC Verified! New Trust Score: ' + newScore + '/100';
+        msg.className = 'text-xs font-semibold text-center text-emerald-600';
+        const btn = document.getElementById('kycSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'e-KYC Already Verified ✓';
+        btn.className = 'w-full py-3 rounded-xl bg-slate-200 text-slate-600 font-bold text-sm cursor-not-allowed';
+        logActivity('e-KYC Verified for ' + name + '. Score: ' + newScore + '/100');
+        loadAllUsers();
+      }
+    }
+
+    function copyWhatsAppSummary() {
+      const total = cachedKomitis.reduce((sum, k) => sum + (k.monthly_amount * k.total_members), 0);
+      const collected = cachedPayments.filter(p => p.status === 'approved').reduce((sum, x) => sum + (x.amount || 0), 0);
+      const msg = '*Digi-Komiti Summary*\nActive Komitis: ' + cachedKomitis.length + '\nTotal Pool: Rs. ' + total.toLocaleString() + '\nEscrow Collected: Rs. ' + collected.toLocaleString() + '\n1% Takaful Reserve: Rs. ' + Math.round(total * 0.01).toLocaleString() + '\nBank: ' + document.getElementById('dispBankName').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(msg);
+      alert('WhatsApp summary copied!');
+    }
+
+    function switchTab(tab) {
+      ['home', 'komitis', 'members', 'settings', 'account'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (nav) {
+          nav.classList.toggle('tab-active', t === tab);
+          nav.classList.toggle('text-slate-400', t !== tab);
+        }
+      });
+    }
+
+    function showAuthMsg(text, isError) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text;
+      el.className = 'mb-4 p-3 rounded-xl text-xs font-medium break-words ' + (isError === false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200');
+    }
+
+    function switchAuthTab(tab) {
+      const siForm = document.getElementById('signInForm');
+      const suForm = document.getElementById('signUpForm');
+      const tSi = document.getElementById('tabSignIn');
+      const tSu = document.getElementById('tabSignUp');
+      document.getElementById('authMsg').className = 'hidden';
+      if (tab === 'signin') {
+        siForm.classList.remove('hidden'); suForm.classList.add('hidden');
+        tSi.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700';
+        tSu.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500';
+      } else {
+        suForm.classList.remove('hidden'); siForm.classList.add('hidden');
+        tSu.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700';
+        tSi.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500';
+      }
+    }
+
+    async function handleSignUp() {
+      if (!supabaseClient) return showAuthMsg('Supabase not loaded.');
+      const btn = document.getElementById('suBtn');
+      const name = document.getElementById('suName').value.trim();
+      const phone = document.getElementById('suPhone').value.trim();
+      const email = document.getElementById('suEmail').value.trim();
+      const password = document.getElementById('suPassword').value;
+      if (!name || !phone || !email || !password) return showAuthMsg('Please fill all fields.');
+      btn.disabled = true; btn.textContent = 'Creating Account...';
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({ email: email, password: password });
+        if (error) { showAuthMsg(error.message); }
+        else {
+          if (data.user) {
+            await supabaseClient.from('profiles').insert({
+              id: data.user.id, full_name: name, phone: phone, role: 'member', trust_score: 50, kyc_verified: false
+            });
+          }
+          showAuthMsg('Account created! Sign in now.', false);
+          switchAuthTab('signin');
+        }
+      } catch (err) { showAuthMsg('Error: ' + err.message); }
+      finally { btn.disabled = false; btn.textContent = 'Create Free Account'; }
+    }
+
+    async function handleSignIn() {
+      if (!supabaseClient) return showAuthMsg('Supabase not loaded.');
+      const btn = document.getElementById('siBtn');
+      const email = document.getElementById('siEmail').value.trim();
+      const password = document.getElementById('siPassword').value;
+      if (!email || !password) return showAuthMsg('Please enter email and password.');
+      btn.disabled = true; btn.textContent = 'Signing in...';
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+        if (error) { showAuthMsg(error.message); }
+        else { currentUser = data.user; showApp(); }
+      } catch (err) { showAuthMsg('Error: ' + err.message); }
+      finally { btn.disabled = false; btn.textContent = 'Sign In to Digi-Komiti'; }
+    }
+
+    async function handleSignOut() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentUser = null; currentProfile = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    async function showApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+
+      const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).single();
+      currentProfile = profile || { full_name: currentUser.email, role: 'member', trust_score: 50, kyc_verified: false };
+      currentRole = currentProfile.role || 'member';
+      const displayName = currentProfile.full_name || currentUser.email;
+      const score = (currentProfile.trust_score != null) ? currentProfile.trust_score : 50;
+
+      document.getElementById('userNameDisplay').textContent = displayName;
+      document.getElementById('accName').textContent = displayName;
+      document.getElementById('accEmail').textContent = currentUser.email;
+      document.getElementById('accRole').textContent = currentRole === 'admin' ? 'OWNER / ADMIN' : 'MEMBER';
+      document.getElementById('accScore').textContent = 'Score: ' + score;
+
+      if (currentProfile.kyc_verified) {
+        document.getElementById('homeKycBadge').textContent = 'VERIFIED ✓';
+        document.getElementById('homeKycBadge').className = 'bg-white text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = 'CNIC Verified • Score: ' + score + '/100';
+      } else {
+        document.getElementById('homeKycBadge').textContent = 'PENDING';
+        document.getElementById('homeKycBadge').className = 'bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = 'Verify CNIC & earn +15 Trust Score';
+      }
+
+      const isAdmin = currentRole === 'admin';
+      document.getElementById('appHeader').className = (isAdmin ? 'admin-grad' : 'emerald-grad') + ' text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md';
+      document.getElementById('roleBadge').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminCreateKomiti').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminDrawBox').classList.toggle('hidden', !isAdmin);
+      document.getElementById('nav-settings').classList.toggle('hidden', !isAdmin);
+
+      logActivity('Logged in as ' + currentRole.toUpperCase() + ': ' + currentUser.email);
+      loadSettings();
+      loadKomitis();
+      loadAllUsers();
+      loadPayments();
+    }
+
+    async function loadSettings() {
+      const { data } = await supabaseClient.from('settings').select('*').eq('id', 1).single();
+      if (!data) return;
+      document.getElementById('dispBankName').textContent = data.bank_name;
+      document.getElementById('dispAccountTitle').textContent = data.account_title;
+      document.getElementById('dispIban').textContent = data.iban;
+      document.getElementById('dispRaast').textContent = data.raast_id;
+      document.getElementById('setBankName').value = data.bank_name;
+      document.getElementById('setAccountTitle').value = data.account_title;
+      document.getElementById('setIban').value = data.iban;
+      document.getElementById('setRaast').value = data.raast_id;
+      logActivity('Synced Parent Escrow Vault from Supabase.');
+    }
+
+    async function saveEscrowSettings() {
+      const payload = {
+        bank_name: document.getElementById('setBankName').value.trim(),
+        account_title: document.getElementById('setAccountTitle').value.trim(),
+        iban: document.getElementById('setIban').value.trim(),
+        raast_id: document.getElementById('setRaast').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await supabaseClient.from('settings').update(payload).eq('id', 1);
+      if (error) return alert('Error: ' + error.message);
+      logActivity('Updated Parent Escrow Account in Supabase!');
+      loadSettings();
+      alert('Parent Account saved!');
+    }
+
+    async function loadAllUsers() {
+      const el = document.getElementById('usersList');
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('full_name, phone, role, trust_score, kyc_verified')
+        .order('created_at', { ascending: false });
+      if (error) { el.innerHTML = '<p class="text-xs text-red-500 text-center py-2">' + error.message + '</p>'; return; }
+      cachedUsers = data || [];
+      document.getElementById('statTotalUsers').textContent = cachedUsers.length;
+      el.innerHTML = cachedUsers.map(u => {
+        const ownerTag = u.role === 'admin' ? '<span class="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">OWNER</span>' : '';
+        const kycTag = u.kyc_verified ? '<span class="ml-1 text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">KYC ✓</span>' : '';
+        const sc = (u.trust_score != null) ? u.trust_score : 50;
+        return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100"><div><p class="text-xs font-bold text-slate-800">' + (u.full_name || 'Unnamed') + ownerTag + kycTag + '</p><p class="text-[11px] text-slate-500">' + (u.phone || 'Verified') + '</p></div><span class="text-[11px] font-bold text-emerald-700">Score: ' + sc + '</span></div>';
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-3">No members yet.</p>';
+    }
+
+    function runLuckyDraw() {
+      const res = document.getElementById('drawResult');
+      if (!cachedUsers.length) return alert('No members found!');
+      const winner = cachedUsers[Math.floor(Math.random() * cachedUsers.length)];
+      res.classList.remove('hidden');
+      res.innerHTML = '<p class="text-[10px] uppercase font-bold text-amber-700">Selected Winner</p><p class="text-base font-extrabold text-slate-900 mt-0.5">🎉 ' + (winner.full_name || 'Member') + '</p>';
+      logActivity('Lucky Draw Winner: ' + (winner.full_name || 'Member'));
+    }
+
+    async function createKomiti() {
+      const name = document.getElementById('kName').value.trim();
+      const monthly_amount = parseInt(document.getElementById('kAmount').value, 10);
+      const total_members = parseInt(document.getElementById('kMembers').value, 10);
+      const priority_draw = document.getElementById('kPriority').checked;
+      if (!name || !monthly_amount || !total_members) return alert('Please fill all fields.');
+      const { error } = await supabaseClient.from('komitis').insert({
+        name: name, monthly_amount: monthly_amount, total_members: total_members, admin_id: currentUser.id, priority_draw: priority_draw
+      });
+      if (error) return alert('Error: ' + error.message);
+      document.getElementById('createKomitiForm').reset();
+      logActivity('Created Komiti: ' + name);
+      loadKomitis();
+    }
+
+    async function loadKomitis() {
+      const el = document.getElementById('komitiList');
+      const [kRes, kmRes] = await Promise.all([
+        supabaseClient.from('komitis').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('komiti_members').select('komiti_id, user_id')
+      ]);
+      if (kRes.error) { el.innerHTML = '<p class="text-xs text-red-500 text-center py-2">' + kRes.error.message + '</p>'; return; }
+
+      const allMembers = (kmRes && kmRes.data) ? kmRes.data : [];
+      const countByKomiti = {};
+      joinedKomitiIds = new Set();
+
+      allMembers.forEach(row => {
+        const kId = String(row.komiti_id);
+        countByKomiti[kId] = (countByKomiti[kId] || 0) + 1;
+        if (row.user_id === currentUser.id) joinedKomitiIds.add(kId);
+      });
+
+      cachedKomitis = kRes.data || [];
+      document.getElementById('statTotalKomitis').textContent = cachedKomitis.length;
+      const totalPool = cachedKomitis.reduce((sum, k) => sum + (k.monthly_amount * k.total_members), 0);
+      document.getElementById('statTotalPool').textContent = 'Rs. ' + totalPool.toLocaleString();
+      document.getElementById('statTakaful').textContent = 'Rs. ' + Math.round(totalPool * 0.01).toLocaleString();
+
+      el.innerHTML = cachedKomitis.map(k => {
+        const kId = String(k.id);
+        const isJoined = joinedKomitiIds.has(kId);
+        const currentCount = countByKomiti[kId] || 0;
+        const maxMembers = k.total_members || 0;
+        const isFull = currentCount >= maxMembers;
+
+        const borderCls = isJoined ? 'border-emerald-300 bg-emerald-50/40' : (isFull ? 'border-slate-200 bg-slate-100/70' : 'border-slate-100');
+        const joinedBadge = isJoined ? '<span class="ml-1 text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded font-bold">JOINED ✓</span>' : '';
+        const fullBadge = (!isJoined && isFull) ? '<span class="ml-1 text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">FULL</span>' : '';
+        const countCls = isFull ? 'text-red-600' : 'text-emerald-700';
+
+        let actionBtn = '';
+        if (isJoined) {
+          actionBtn = '<button type="button" onclick="openPayModal(\'' + kId + '\')" class="flex-1 py-2 rounded-xl admin-grad text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-upload mr-1"></i> Pay & Upload Proof</button>';
+        } else if (isFull) {
+          actionBtn = '<div class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold text-center cursor-not-allowed"><i class="fa-solid fa-lock mr-1"></i> Komiti Full (' + currentCount + '/' + maxMembers + ')</div>';
+        } else {
+          actionBtn = '<button type="button" onclick="joinKomiti(\'' + kId + '\', ' + maxMembers + ')" class="flex-1 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-user-plus mr-1"></i> Join Komiti (' + (maxMembers - currentCount) + ' seats left)</button>';
+        }
+
+        return '<div class="p-3 rounded-xl bg-slate-50 border ' + borderCls + ' space-y-2.5">' +
+          '<div class="flex justify-between items-start">' +
+            '<div>' +
+              '<p class="text-xs font-bold text-slate-900">' + k.name + joinedBadge + fullBadge + '</p>' +
+              '<p class="text-[11px] text-slate-500">Members: <strong class="' + countCls + '">' + currentCount + ' / ' + maxMembers + '</strong> • Rs. ' + k.monthly_amount.toLocaleString() + '/mo</p>' +
+            '</div>' +
+            '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Pool: Rs. ' + (k.monthly_amount * maxMembers).toLocaleString() + '</span>' +
+          '</div>' +
+          '<div class="flex gap-2">' + actionBtn + '</div>' +
+        '</div>';
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-4">No active komitis yet.</p>';
+    }
+
+    async function joinKomiti(komitiId, maxMembers) {
+      const k = cachedKomitis.find(x => String(x.id) === String(komitiId));
+      const komitiName = k ? k.name : 'Komiti';
+      const { count, error: countErr } = await supabaseClient
+        .from('komiti_members')
+        .select('*', { count: 'exact', head: true })
+        .eq('komiti_id', komitiId);
+
+      if (countErr) return alert('Error checking seats: ' + countErr.message);
+      if (count >= maxMembers) {
+        alert('Sorry! "' + komitiName + '" ki members limit (' + maxMembers + '/' + maxMembers + ') poori ho chuki hai.');
+        loadKomitis();
+        return;
+      }
+
+      const { error } = await supabaseClient.from('komiti_members').insert({
+        komiti_id: komitiId,
+        user_id: currentUser.id,
+        user_name: (currentProfile && currentProfile.full_name) || currentUser.email
+      });
+      if (error) {
+        if (error.code === '23505') return alert('Aap is Komiti mein pehle se shamil hain!');
+        return alert('Error: ' + error.message);
+      }
+      logActivity('Joined Komiti: ' + komitiName);
+      alert('Mubarak! Aap "' + komitiName + '" mein shamil ho gaye hain. Ab "Pay & Upload Proof" se payment bhej sakte hain.');
+      loadKomitis();
+    }
+
+    function openPayModal(komitiId) {
+      const k = cachedKomitis.find(x => String(x.id) === String(komitiId));
+      if (!k) return;
+      activePayKomiti = k;
+      document.getElementById('payModalKomitiName').textContent = k.name + ' • Rs. ' + k.monthly_amount.toLocaleString() + '/mo';
+      document.getElementById('payBankInfo').textContent = document.getElementById('dispBankName').textContent + ' • ' + document.getElementById('dispAccountTitle').textContent;
+      document.getElementById('payIbanCopy').textContent = document.getElementById('dispIban').textContent;
+      document.getElementById('payRaastInfo').textContent = 'Raast ID: ' + document.getElementById('dispRaast').textContent;
+      document.getElementById('payAmountInput').value = k.monthly_amount;
+      document.getElementById('payTrxId').value = '';
+      document.getElementById('payProofFile').value = '';
+      document.getElementById('payMsg').className = 'hidden text-xs font-semibold text-center';
+      document.getElementById('payModal').classList.remove('hidden');
+    }
+
+    function closePayModal() {
+      document.getElementById('payModal').classList.add('hidden');
+    }
+
+    function compressImageToBase64(file, maxW, quality) {
+      maxW = maxW || 800;
+      quality = quality || 0.65;
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitPaymentProof() {
+      if (!activePayKomiti) return;
+      const btn = document.getElementById('paySubmitBtn');
+      const msg = document.getElementById('payMsg');
+      const fileInput = document.getElementById('payProofFile');
+      const file = fileInput.files[0];
+      const trx_id = document.getElementById('payTrxId').value.trim();
+      const amount = parseInt(document.getElementById('payAmountInput').value, 10);
+
+      if (!amount || !trx_id || !file) {
+        msg.textContent = 'Please enter amount, TID, and select screenshot.';
+        msg.className = 'text-xs font-semibold text-center text-red-600';
+        return;
+      }
+
+      btn.disabled = true; btn.textContent = 'Uploading Proof...';
+      try {
+        const base64Proof = await compressImageToBase64(file);
+        const { error } = await supabaseClient.from('payments').insert({
+          komiti_id: activePayKomiti.id,
+          komiti_name: activePayKomiti.name,
+          user_id: currentUser.id,
+          user_name: (currentProfile && currentProfile.full_name) || currentUser.email,
+          amount: amount,
+          trx_id: trx_id,
+          proof_url: base64Proof,
+          status: 'pending'
+        });
+        if (error) {
+          msg.textContent = 'Error: ' + error.message;
+          msg.className = 'text-xs font-semibold text-center text-red-600';
+        } else {
+          msg.textContent = 'Proof submitted! Admin approval pending.';
+          msg.className = 'text-xs font-semibold text-center text-emerald-600';
+          logActivity('Submitted Rs. ' + amount.toLocaleString() + ' proof for ' + activePayKomiti.name);
+          loadPayments();
+          setTimeout(() => closePayModal(), 1200);
+        }
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+        msg.className = 'text-xs font-semibold text-center text-red-600';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Submit Payment Proof';
+      }
+    }
+
+    async function loadPayments() {
+      const { data } = await supabaseClient.from('payments').select('*').order('created_at', { ascending: false });
+      cachedPayments = data || [];
+      const approvedTotal = cachedPayments.filter(p => p.status === 'approved').reduce((s, p) => s + (p.amount || 0), 0);
+      document.getElementById('statCollected').textContent = 'Rs. ' + approvedTotal.toLocaleString();
+
+      const myEl = document.getElementById('myPaymentsList');
+      const myPays = cachedPayments.filter(p => p.user_id === currentUser.id);
+      myEl.innerHTML = myPays.map(p => {
+        const badgeCls = p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : (p.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800');
+        const viewBtn = p.proof_url ? '<button type="button" onclick="previewProof(\'' + p.id + '\')" class="text-[10px] text-emerald-700 font-bold underline">View</button>' : '';
+        return '<div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100"><div><p class="font-bold text-slate-800">' + (p.komiti_name || 'Komiti') + ' — Rs. ' + (p.amount || 0).toLocaleString() + '</p><p class="text-[10px] text-slate-500 font-mono">TID: ' + (p.trx_id || '-') + '</p></div><div class="flex items-center gap-1.5">' + viewBtn + '<span class="text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full ' + badgeCls + '">' + p.status + '</span></div></div>';
+      }).join('') || '<p class="text-slate-400 text-center py-2">No payments submitted yet.</p>';
+
+      const admEl = document.getElementById('adminPaymentsList');
+      if (admEl) {
+        admEl.innerHTML = cachedPayments.map(p => {
+          const badgeCls = p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : (p.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800');
+          const viewBtn = p.proof_url ? '<button type="button" onclick="previewProof(\'' + p.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold">View Screenshot</button>' : '';
+          const actBtns = p.status === 'pending' ? '<button type="button" onclick="updatePaymentStatus(\'' + p.id + '\', \'approved\')" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Approve ✓</button><button type="button" onclick="updatePaymentStatus(\'' + p.id + '\', \'rejected\')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Reject</button>' : '';
+          return '<div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 space-y-2"><div class="flex items-start justify-between"><div><p class="font-bold text-slate-900">' + (p.user_name || 'Member') + ' • ' + (p.komiti_name || 'Komiti') + '</p><p class="text-[11px] text-slate-600">Rs. ' + (p.amount || 0).toLocaleString() + ' • <span class="font-mono">TID: ' + (p.trx_id || '-') + '</span></p></div><span class="text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full ' + badgeCls + '">' + p.status + '</span></div><div class="flex gap-2">' + viewBtn + actBtns + '</div></div>';
+        }).join('') || '<p class="text-slate-400 text-center py-2">No payment proofs yet.</p>';
+      }
+    }
+
+    function previewProof(payId) {
+      const p = cachedPayments.find(x => String(x.id) === String(payId));
+      if (!p || !p.proof_url) return;
+      document.getElementById('imgPreviewEl').src = p.proof_url;
+      document.getElementById('imgPreviewModal').classList.remove('hidden');
+    }
+
+    async function updatePaymentStatus(payId, status) {
+      const { error } = await supabaseClient.from('payments').update({ status: status }).eq('id', payId);
+      if (error) return alert('Error: ' + error.message);
+      logActivity('Payment ' + status.toUpperCase());
+      loadPayments();
+    }
+
+    (async function init() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data && data.session && data.session.user) {
+          currentUser = data.session.user;
+          showApp();
+        }
+      } catch (e) {
+        console.log('Session check error:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
