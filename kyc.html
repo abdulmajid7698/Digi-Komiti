@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digi-Komiti | e-KYC Verification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Header -->
+    <div class="bg-slate-950 text-white p-6 text-center border-b-4 border-emerald-500">
+      <h1 class="text-2xl font-bold tracking-wide">Digi-Komiti e-KYC</h1>
+      <p class="text-emerald-400 text-sm mt-1">Verify your identity & earn +15 Trust Score</p>
+    </div>
+
+    <div class="p-6">
+      <!-- Current Score Card -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase text-slate-500 font-semibold">Current Trust Score</p>
+          <p id="currentScore" class="text-2xl font-bold text-slate-900">-- / 100</p>
+        </div>
+        <span id="kycBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
+          Pending
+        </span>
+      </div>
+
+      <!-- Form -->
+      <div id="kycForm">
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name (as per CNIC)</label>
+          <input id="kycName" type="text" placeholder="e.g. Abdul Majid"
+            class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1">CNIC Number</label>
+          <input id="kycCnic" type="text" placeholder="42101-1234567-1"
+            class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Active Mobile Number</label>
+          <input id="kycPhone" type="text" placeholder="0300-1234567"
+            class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <button id="submitBtn" onclick="submitKYC()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition shadow-md">
+          Submit & Verify e-KYC (+15 Points)
+        </button>
+      </div>
+
+      <p id="statusMsg" class="text-sm mt-4 text-center font-medium"></p>
+
+      <a href="index.html"
+        class="block text-center text-sm text-slate-500 hover:text-slate-800 mt-5 underline">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // APNI SUPABASE KEYS YAHAN PASTE KARO (index.html se copy karke)
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    async function loadUserProfile() {
+      const msg = document.getElementById("statusMsg");
+      const { data: { user } } = await sb.auth.getUser();
+
+      if (!user) {
+        msg.textContent = "Please login on the main dashboard first.";
+        msg.className = "text-sm mt-4 text-center font-medium text-red-600";
+        document.getElementById("submitBtn").disabled = true;
+        return;
+      }
+
+      currentUser = user;
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile) {
+        msg.textContent = "Profile not found. Contact admin.";
+        msg.className = "text-sm mt-4 text-center font-medium text-red-600";
+        return;
+      }
+
+      currentProfile = profile;
+      document.getElementById("currentScore").textContent = `${profile.trust_score ?? 50} / 100`;
+      if (profile.full_name) document.getElementById("kycName").value = profile.full_name;
+      if (profile.phone) document.getElementById("kycPhone").value = profile.phone;
+      if (profile.cnic) document.getElementById("kycCnic").value = profile.cnic;
+
+      if (profile.kyc_verified) {
+        const badge = document.getElementById("kycBadge");
+        badge.textContent = "Verified";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+        document.getElementById("submitBtn").disabled = true;
+        document.getElementById("submitBtn").textContent = "e-KYC Already Verified";
+        document.getElementById("submitBtn").className = "w-full bg-slate-300 text-slate-600 font-bold py-3 rounded-xl cursor-not-allowed";
+      }
+    }
+
+    async function submitKYC() {
+      const name = document.getElementById("kycName").value.trim();
+      const cnic = document.getElementById("kycCnic").value.trim();
+      const phone = document.getElementById("kycPhone").value.trim();
+      const msg = document.getElementById("statusMsg");
+
+      if (!name || !cnic || !phone) {
+        msg.textContent = "Please fill in all fields (Name, CNIC, Phone).";
+        msg.className = "text-sm mt-4 text-center font-medium text-red-600";
+        return;
+      }
+
+      // Base score 50 agar missing ho, +15 e-KYC points (max 100)
+      const baseScore = (currentProfile?.trust_score ?? 50);
+      const newScore = Math.min(baseScore + 15, 100);
+
+      const { error } = await sb
+        .from("profiles")
+        .update({
+          full_name: name,
+          cnic: cnic,
+          phone: phone,
+          kyc_verified: true,
+          trust_score: newScore,
+          kyc_submitted_at: new Date().toISOString()
+        })
+        .eq("id", currentUser.id);
+
+      if (error) {
+        msg.textContent = "Error: " + error.message;
+        msg.className = "text-sm mt-4 text-center font-medium text-red-600";
+      } else {
+        document.getElementById("currentScore").textContent = `${newScore} / 100`;
+        const badge = document.getElementById("kycBadge");
+        badge.textContent = "Verified";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+        msg.textContent = `Success! e-KYC Verified. New Trust Score: ${newScore}/100`;
+        msg.className = "text-sm mt-4 text-center font-medium text-emerald-600";
+        document.getElementById("submitBtn").disabled = true;
+        document.getElementById("submitBtn").textContent = "e-KYC Already Verified";
+        document.getElementById("submitBtn").className = "w-full bg-slate-300 text-slate-600 font-bold py-3 rounded-xl cursor-not-allowed";
+      }
+    }
+
+    loadUserProfile();
+  </script>
+</body>
+</html>
