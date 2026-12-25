@@ -136,12 +136,21 @@
           </div>
         </div>
 
+        <!-- e-KYC Banner Button (Visible directly on Home for Members) -->
+        <button onclick="openKycModal()" id="homeKycBtn" class="w-full emerald-grad text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between">
+          <div class="text-left">
+            <p class="text-sm font-extrabold"><i class="fa-solid fa-id-card mr-1.5"></i> Complete e-KYC Verification</p>
+            <p id="homeKycSub" class="text-[11px] text-emerald-100">Verify CNIC & earn +15 Trust Score</p>
+          </div>
+          <span id="homeKycBadge" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full">PENDING</span>
+        </button>
+
         <!-- Quick Actions -->
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="openAgreementModal()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
             <i class="fa-solid fa-file-signature text-emerald-600 text-base mb-1 block"></i>
             <p class="text-xs font-bold text-slate-800">Digital Agreement</p>
-            <p class="text-[10px] text-slate-500">e-KYC & Terms</p>
+            <p class="text-[10px] text-slate-500">Rules & Terms</p>
           </button>
           <button onclick="copyWhatsAppSummary()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
             <i class="fa-brands fa-whatsapp text-emerald-600 text-base mb-1 block"></i>
@@ -221,9 +230,7 @@
           <div id="drawResult" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center"></div>
         </div>
       </section>
-<a href="kyc.html" class="block w-full text-center bg-emerald-600 text-white py-3 rounded-xl font-bold shadow mt-4">
-  Verify e-KYC Now (+15 Trust Score)
-</a>
+
       <!-- TAB 4: ESCROW SETTINGS & LEDGER (ADMIN ONLY) -->
       <section id="tab-settings" class="hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
@@ -278,11 +285,19 @@
           </div>
           <h3 id="accName" class="text-base font-bold text-slate-900">Member</h3>
           <p id="accEmail" class="text-xs text-slate-500">email@example.com</p>
-          <p id="accRole" class="inline-block mt-2 text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">MEMBER</p>
+          <div class="flex items-center justify-center gap-2 mt-2">
+            <p id="accRole" class="inline-block text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">MEMBER</p>
+            <p id="accScore" class="inline-block text-[10px] font-extrabold uppercase bg-slate-100 text-slate-800 px-3 py-1 rounded-full">Score: 50</p>
+          </div>
         </div>
 
+        <button onclick="openKycModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200 flex items-center justify-between text-sm font-bold text-emerald-700">
+          <span><i class="fa-solid fa-id-card mr-2"></i> Complete / View e-KYC (+15 Score)</span>
+          <i class="fa-solid fa-chevron-right text-emerald-500 text-xs"></i>
+        </button>
+
         <button onclick="openAgreementModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800">
-          <span><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> View Digital Agreement & e-KYC</span>
+          <span><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> View Digital Agreement</span>
           <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
         </button>
 
@@ -293,7 +308,7 @@
     </main>
 
     <!-- Bottom Navigation (5 Tabs) -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-1 py-2 flex justify-around z-50">
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-1 py-2 flex justify-around z-40">
       <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[10px] tab-active px-2 py-1">
         <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
       </button>
@@ -323,12 +338,50 @@
     </div>
   </div>
 
+  <!-- BUILT-IN e-KYC MODAL (WORKS DIRECTLY INSIDE INDEX.HTML) -->
+  <div id="kycModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="admin-grad text-white p-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">e-KYC Verification</h3>
+          <p class="text-[11px] text-emerald-300">Verify identity & earn +15 Trust Score</p>
+        </div>
+        <button onclick="closeKycModal()" class="text-white/80 hover:text-white text-lg px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="submitKYC(event)" class="p-5 space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">Current Trust Score</span>
+          <span id="kycModalScore" class="text-sm font-extrabold text-emerald-700">50 / 100</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name (as per CNIC)</label>
+          <input type="text" id="kycName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Ali Raza">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">CNIC Number</label>
+          <input type="text" id="kycCnic" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="42101-1234567-1">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Active Mobile Number</label>
+          <input type="tel" id="kycPhone" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="03XX-XXXXXXX">
+        </div>
+        <p id="kycMsg" class="hidden text-xs font-semibold text-center"></p>
+        <button type="submit" id="kycSubmitBtn" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow">
+          Verify & Submit e-KYC (+15 Points)
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://oindcchgjbryiayftwph.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_jgVr1RVTxcQcRSag1qjBbg_5v2GwjDq';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+    let currentProfile = null;
     let currentRole = 'member';
     let cachedUsers = [];
     let cachedKomitis = [];
@@ -352,6 +405,79 @@
 
     function openAgreementModal() {
       document.getElementById('agreementModal').classList.remove('hidden');
+    }
+
+    function openKycModal() {
+      const msg = document.getElementById('kycMsg');
+      msg.className = 'hidden text-xs font-semibold text-center';
+      const score = currentProfile?.trust_score ?? 50;
+      document.getElementById('kycModalScore').textContent = `${score} / 100`;
+      document.getElementById('kycName').value = currentProfile?.full_name || '';
+      document.getElementById('kycPhone').value = currentProfile?.phone || '';
+      document.getElementById('kycCnic').value = currentProfile?.cnic || '';
+
+      const btn = document.getElementById('kycSubmitBtn');
+      if (currentProfile?.kyc_verified) {
+        btn.disabled = true;
+        btn.textContent = 'e-KYC Already Verified ✓';
+        btn.className = 'w-full py-3 rounded-xl bg-slate-200 text-slate-600 font-bold text-sm cursor-not-allowed';
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Submit e-KYC (+15 Points)';
+        btn.className = 'w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow';
+      }
+      document.getElementById('kycModal').classList.remove('hidden');
+    }
+
+    function closeKycModal() {
+      document.getElementById('kycModal').classList.add('hidden');
+    }
+
+    async function submitKYC(e) {
+      e.preventDefault();
+      const name = document.getElementById('kycName').value.trim();
+      const cnic = document.getElementById('kycCnic').value.trim();
+      const phone = document.getElementById('kycPhone').value.trim();
+      const msg = document.getElementById('kycMsg');
+
+      if (currentProfile?.kyc_verified) {
+        msg.textContent = 'Aapki e-KYC pehle se verified hai!';
+        msg.className = 'text-xs font-semibold text-center text-emerald-600';
+        return;
+      }
+
+      const newScore = Math.min((currentProfile?.trust_score ?? 50) + 15, 100);
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({
+          full_name: name,
+          cnic: cnic,
+          phone: phone,
+          kyc_verified: true,
+          trust_score: newScore,
+          kyc_submitted_at: new Date().toISOString()
+        })
+        .eq('id', currentUser.id);
+
+      if (error) {
+        msg.textContent = 'Error: ' + error.message;
+        msg.className = 'text-xs font-semibold text-center text-red-600';
+      } else {
+        currentProfile = { ...currentProfile, full_name: name, cnic, phone, kyc_verified: true, trust_score: newScore };
+        document.getElementById('kycModalScore').textContent = `${newScore} / 100`;
+        document.getElementById('accScore').textContent = `Score: ${newScore}`;
+        document.getElementById('homeKycBadge').textContent = 'VERIFIED ✓';
+        document.getElementById('homeKycBadge').className = 'bg-white text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = `CNIC Verified • Score: ${newScore}/100`;
+        msg.textContent = `e-KYC Verified! New Trust Score: ${newScore}/100`;
+        msg.className = 'text-xs font-semibold text-center text-emerald-600';
+        const btn = document.getElementById('kycSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'e-KYC Already Verified ✓';
+        btn.className = 'w-full py-3 rounded-xl bg-slate-200 text-slate-600 font-bold text-sm cursor-not-allowed';
+        logActivity(`e-KYC Verified for ${name}. Score: ${newScore}/100`);
+        loadAllUsers();
+      }
     }
 
     function copyWhatsAppSummary() {
@@ -407,7 +533,7 @@
       if (error) return showAuthMsg(error.message);
       if (data.user) {
         await supabaseClient.from('profiles').insert({
-          id: data.user.id, full_name: name, phone, role: 'member', trust_score: 50
+          id: data.user.id, full_name: name, phone, role: 'member', trust_score: 50, kyc_verified: false
         });
       }
       showAuthMsg('Account created! Sign in now.', false);
@@ -427,6 +553,7 @@
     async function handleSignOut() {
       await supabaseClient.auth.signOut();
       currentUser = null;
+      currentProfile = null;
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
     }
@@ -437,16 +564,30 @@
 
       const { data: profile } = await supabaseClient
         .from('profiles')
-        .select('full_name, role, trust_score')
+        .select('*')
         .eq('id', currentUser.id)
         .single();
 
-      currentRole = profile?.role || 'member';
-      const displayName = profile?.full_name || currentUser.email;
+      currentProfile = profile || { full_name: currentUser.email, role: 'member', trust_score: 50, kyc_verified: false };
+      currentRole = currentProfile.role || 'member';
+      const displayName = currentProfile.full_name || currentUser.email;
+      const score = currentProfile.trust_score ?? 50;
+
       document.getElementById('userNameDisplay').textContent = displayName;
       document.getElementById('accName').textContent = displayName;
       document.getElementById('accEmail').textContent = currentUser.email;
-      document.getElementById('accRole').textContent = currentRole === 'admin' ? 'OWNER / ADMIN' : 'VERIFIED MEMBER';
+      document.getElementById('accRole').textContent = currentRole === 'admin' ? 'OWNER / ADMIN' : 'MEMBER';
+      document.getElementById('accScore').textContent = `Score: ${score}`;
+
+      if (currentProfile.kyc_verified) {
+        document.getElementById('homeKycBadge').textContent = 'VERIFIED ✓';
+        document.getElementById('homeKycBadge').className = 'bg-white text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = `CNIC Verified • Score: ${score}/100`;
+      } else {
+        document.getElementById('homeKycBadge').textContent = 'PENDING';
+        document.getElementById('homeKycBadge').className = 'bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
+        document.getElementById('homeKycSub').textContent = 'Verify CNIC & earn +15 Trust Score';
+      }
 
       const isAdmin = currentRole === 'admin';
       document.getElementById('appHeader').className = `${isAdmin ? 'admin-grad' : 'emerald-grad'} text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md`;
@@ -520,7 +661,7 @@
       const el = document.getElementById('usersList');
       const { data, error } = await supabaseClient
         .from('profiles')
-        .select('full_name, phone, role, trust_score')
+        .select('full_name, phone, role, trust_score, kyc_verified')
         .order('created_at', { ascending: false });
       if (error) { el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`; return; }
       cachedUsers = data || [];
@@ -528,10 +669,14 @@
       el.innerHTML = cachedUsers.map(u => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
           <div>
-            <p class="text-xs font-bold text-slate-800">${u.full_name || 'Unnamed'} ${u.role === 'admin' ? '<span class="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">OWNER</span>' : ''}</p>
+            <p class="text-xs font-bold text-slate-800">
+              ${u.full_name || 'Unnamed'}
+              ${u.role === 'admin' ? '<span class="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">OWNER</span>' : ''}
+              ${u.kyc_verified ? '<span class="ml-1 text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">KYC ✓</span>' : ''}
+            </p>
             <p class="text-[11px] text-slate-500">${u.phone || 'Verified'}</p>
           </div>
-          <span class="text-[11px] font-bold text-emerald-700">Score: ${u.trust_score ?? 80}</span>
+          <span class="text-[11px] font-bold text-emerald-700">Score: ${u.trust_score ?? 50}</span>
         </div>
       `).join('') || '<p class="text-xs text-slate-400 text-center py-3">No members yet.</p>';
       logActivity(`Loaded ${cachedUsers.length} member(s).`);
@@ -557,40 +702,18 @@
       });
       if (error) return alert('Error: ' + error.message);
       e.target.reset();
-      logActivity(`Created Komiti "${name}" in Supabase!`);
+      logActivity(`Created Komiti: "${name}"`);
       loadKomitis();
     }
 
     async function loadKomitis() {
-      const listEl = document.getElementById('komitiList');
-      const { data, error } = await supabaseClient
-        .from('komitis')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) { listEl.innerHTML = `<p class="text-xs text-red-500 text-center py-4">${error.message}</p>`; return; }
+      const el = document.getElementById('komitiList');
+      const { data, error } = await supabaseClient.from('komitis').select('*').order('created_at', { ascending: false });
+      if (error) { el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`; return; }
       cachedKomitis = data || [];
-      const totalPool = cachedKomitis.reduce((s, k) => s + (k.monthly_amount * k.total_members), 0);
       document.getElementById('statTotalKomitis').textContent = cachedKomitis.length;
+      const totalPool = cachedKomitis.reduce((sum, k) => sum + (k.monthly_amount * k.total_members), 0);
       document.getElementById('statTotalPool').textContent = 'Rs. ' + totalPool.toLocaleString();
       document.getElementById('statTakaful').textContent = 'Rs. ' + Math.round(totalPool * 0.01).toLocaleString();
-      listEl.innerHTML = cachedKomitis.map(k => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="flex items-start justify-between">
-            <div>
-              <h4 class="font-bold text-sm text-slate-800">${k.name}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Rs. ${k.monthly_amount.toLocaleString()} / month • ${k.total_members} members</p>
-            </div>
-            ${k.priority_draw ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Priority Draw</span>' : ''}
-          </div>
-          <p class="text-[11px] font-semibold text-emerald-700 mt-2">Total Pool: Rs. ${(k.monthly_amount * k.total_members).toLocaleString()}</p>
-        </div>
-      `).join('') || '<p class="text-xs text-slate-400 text-center py-4">No komitis yet. Create one above!</p>';
-      logActivity(`Loaded ${cachedKomitis.length} active komiti(s).`);
-    }
 
-    supabaseClient.auth.getSession().then(({ data }) => {
-      if (data.session) { currentUser = data.session.user; showApp(); }
-    });
-  </script>
-</body>
-</html>
+      el.
