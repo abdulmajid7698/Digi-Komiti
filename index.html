@@ -729,36 +729,95 @@
 
     async function loadKomitis() {
       const el = document.getElementById('komitiList');
-      const { data, error } = await supabaseClient.from('komitis').select('*').order('created_at', { ascending: false });
+      const [{ data, error }, { data: kmAll }] = await Promise.all([
+        supabaseClient.from('komitis').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('komiti_members').select('komiti_id, user_id')
+      ]);
       if (error) { el.innerHTML = `<p class="text-xs text-red-500 text-center py-2">${error.message}</p>`; return; }
+
+      const allMembers = kmAll || [];
+      const countByKomiti = {};
+      joinedKomitiIds = new Set();
+
+      allMembers.forEach(row => {
+        const kId = String(row.komiti_id);
+        countByKomiti[kId] = (countByKomiti[kId] || 0) + 1;
+        if (row.user_id === currentUser.id) joinedKomitiIds.add(kId);
+      });
+
       cachedKomitis = data || [];
       document.getElementById('statTotalKomitis').textContent = cachedKomitis.length;
       const totalPool = cachedKomitis.reduce((sum, k) => sum + (k.monthly_amount * k.total_members), 0);
       document.getElementById('statTotalPool').textContent = 'Rs. ' + totalPool.toLocaleString();
       document.getElementById('statTakaful').textContent = 'Rs. ' + Math.round(totalPool * 0.01).toLocaleString();
 
-      el.innerHTML = cachedKomitis.map(k => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-xs font-bold text-slate-900">${k.name}</p>
-              <p class="text-[11px] text-slate-500">${k.total_members} Members • Rs. ${k.monthly_amount.toLocaleString()}/mo</p>
+      el.innerHTML = cachedKomitis.map(k => {
+        const kId = String(k.id);
+        const isJoined = joinedKomitiIds.has(kId);
+        const currentCount = countByKomiti[kId] || 0;
+        const maxMembers = k.total_members || 0;
+        const isFull = currentCount >= maxMembers;
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border ${isJoined ? 'border-emerald-300 bg-emerald-50/40' : isFull ? 'border-slate-200 bg-slate-100/70' : 'border-slate-100'} space-y-2.5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-bold text-slate-900">
+                  ${k.name}
+                  ${isJoined ? '<span class="ml-1 text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded font-bold">JOINED ✓</span>' : ''}
+                  ${!isJoined && isFull ? '<span class="ml-1 text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">FULL</span>' : ''}
+                </p>
+                <p class="text-[11px] text-slate-500">
+                  Members: <strong class="${isFull ? 'text-red-600' : 'text-emerald-700'}">${currentCount} / ${maxMembers}</strong> • Rs. ${k.monthly_amount.toLocaleString()}/mo
+                </p>
+              </div>
+              <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                Pool: Rs. ${(k.monthly_amount * maxMembers).toLocaleString()}
+              </span>
             </div>
-            <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-              Pool: Rs. ${(k.monthly_amount * k.total_members).toLocaleString()}
-            </span>
+            <div class="flex gap-2">
+              ${isJoined
+                ? `<button type="button" onclick="openPayModal('${k.id}')" class="flex-1 py-2 rounded-xl admin-grad text-white text-xs font-bold shadow-sm">
+                     <i class="fa-solid fa-upload mr-1"></i> Pay & Upload Proof
+                   </button>`
+                : isFull
+                  ? `<div class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold text-center cursor-not-allowed">
+                       <i class="fa-solid fa-lock mr-1"></i> Komiti Full (${currentCount}/${maxMembers})
+                     </div>`
+                  : `<button type="button" onclick="joinKomiti('${k.id}', '${k.name.replace(/'/g, "\\'")}', ${maxMembers})" class="flex-1 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow-sm">
+                       <i class="fa-solid fa-user-plus mr-1"></i> Join Komiti (${maxMembers - currentCount} seats left)
+                     </button>`
+              }
+            </div>
           </div>
-        </div>
-      `).join('') || '<p class="text-xs text-slate-400 text-center py-4">No active komitis yet.</p>';
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-4">No active komitis yet.</p>';
     }
 
-    (async () => {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session?.user) {
-        currentUser = session.user;
-        showApp();
+    async function joinKomiti(komitiId, komitiName, maxMembers) {
+      // Double-check live count before inserting
+      const { count, error: countErr } = await supabaseClient
+        .from('komiti_members')
+        .select('*', { count: 'exact', head: true })
+        .eq('komiti_id', komitiId);
+
+      if (countErr) return alert('Error checking seats: ' + countErr.message);
+      if (count >= maxMembers) {
+        alert(`Sorry! "${komitiName}" ki members limit (${maxMembers}/${maxMembers}) poori ho chuki hai.`);
+        loadKomitis();
+        return;
       }
-    })();
-  </script>
-</body>
-</html>
+
+      const { error } = await supabaseClient.from('komiti_members').insert({
+        komiti_id: komitiId,
+        user_id: currentUser.id,
+        user_name: currentProfile?.full_name || currentUser.email
+      });
+      if (error) {
+        if (error.code === '23505') return alert('Aap is Komiti mein pehle se shamil hain!');
+        return alert('Error: ' + error.message);
+      }
+      logActivity(`Joined Komiti: "${komitiName}"`);
+      alert(`Mubarak! Aap "${komitiName}" mein shamil ho gaye hain. Ab "Pay & Upload Proof" se payment bhej sakte hain.`);
+      loadKomitis();
+    }
