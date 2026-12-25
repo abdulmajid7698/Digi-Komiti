@@ -30,13 +30,13 @@
       </div>
 
       <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
-        <button onclick="switchAuthTab('signin')" id="tabSignIn" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700">Sign In</button>
-        <button onclick="switchAuthTab('signup')" id="tabSignUp" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500">Create Account</button>
+        <button type="button" onclick="switchAuthTab('signin')" id="tabSignIn" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-emerald-700">Sign In</button>
+        <button type="button" onclick="switchAuthTab('signup')" id="tabSignUp" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500">Create Account</button>
       </div>
 
       <div id="authMsg" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
 
-      <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
+      <form id="signInForm" onsubmit="event.preventDefault(); handleSignIn(event);" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
           <input type="email" id="siEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="you@example.com">
@@ -45,10 +45,10 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
           <input type="password" id="siPassword" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="••••••••">
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md">Sign In to Digi-Komiti</button>
+        <button type="submit" id="siBtn" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md">Sign In to Digi-Komiti</button>
       </form>
 
-      <form id="signUpForm" onsubmit="handleSignUp(event)" class="space-y-4 hidden">
+      <form id="signUpForm" onsubmit="event.preventDefault(); handleSignUp(event);" class="space-y-4 hidden">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
           <input type="text" id="suName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="e.g. Ali Raza">
@@ -65,14 +65,13 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
           <input type="password" id="suPassword" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Min 6 characters">
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md">Create Free Account</button>
+        <button type="submit" id="suBtn" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-md">Create Free Account</button>
       </form>
     </div>
   </div>
 
   <!-- MAIN APP SCREEN -->
   <div id="appScreen" class="hidden max-w-md mx-auto min-h-screen bg-slate-50 relative shadow-2xl">
-    <!-- Top Header -->
     <header id="appHeader" class="emerald-grad text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -85,14 +84,13 @@
           <h2 id="userNameDisplay" class="text-lg font-bold mt-1">Member</h2>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="toggleLang()" id="langBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full text-[11px] font-bold backdrop-blur">EN | اردو</button>
-          <button onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
+          <button type="button" onclick="toggleLang()" id="langBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full text-[11px] font-bold backdrop-blur">EN | اردو</button>
+          <button type="button" onclick="handleSignOut()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur">
             <i class="fa-solid fa-right-from-bracket"></i>
           </button>
         </div>
       </div>
 
-      <!-- Parent Escrow Vault Card -->
       <div class="bg-white/15 backdrop-blur rounded-2xl p-3.5 border border-white/20">
         <div class="flex items-center justify-between">
           <div>
@@ -136,8 +134,7 @@
           </div>
         </div>
 
-        <!-- e-KYC Banner Button (Visible directly on Home for Members) -->
-        <button onclick="openKycModal()" id="homeKycBtn" class="w-full emerald-grad text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between">
+        <button type="button" onclick="openKycModal()" id="homeKycBtn" class="w-full emerald-grad text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between">
           <div class="text-left">
             <p class="text-sm font-extrabold"><i class="fa-solid fa-id-card mr-1.5"></i> Complete e-KYC Verification</p>
             <p id="homeKycSub" class="text-[11px] text-emerald-100">Verify CNIC & earn +15 Trust Score</p>
@@ -145,21 +142,19 @@
           <span id="homeKycBadge" class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full">PENDING</span>
         </button>
 
-        <!-- Quick Actions -->
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openAgreementModal()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+          <button type="button" onclick="openAgreementModal()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
             <i class="fa-solid fa-file-signature text-emerald-600 text-base mb-1 block"></i>
             <p class="text-xs font-bold text-slate-800">Digital Agreement</p>
             <p class="text-[10px] text-slate-500">Rules & Terms</p>
           </button>
-          <button onclick="copyWhatsAppSummary()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
+          <button type="button" onclick="copyWhatsAppSummary()" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 text-left hover:border-emerald-300 transition">
             <i class="fa-brands fa-whatsapp text-emerald-600 text-base mb-1 block"></i>
             <p class="text-xs font-bold text-slate-800">WhatsApp Report</p>
             <p class="text-[10px] text-slate-500">Copy Pool Summary</p>
           </button>
         </div>
 
-        <!-- Live Backend Activity Log -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
           <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
             <i class="fa-solid fa-server text-emerald-600"></i> Live Backend Activity Log
@@ -176,7 +171,7 @@
           <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
             <i class="fa-solid fa-plus-circle text-emerald-600"></i> Create New Digital Komiti
           </h3>
-          <form onsubmit="createKomiti(event)" class="space-y-3">
+          <form onsubmit="event.preventDefault(); createKomiti(event);" class="space-y-3">
             <input type="text" id="kName" required placeholder="Komiti Name (e.g. DHA Friends Pool)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <div class="grid grid-cols-2 gap-2">
               <input type="number" id="kAmount" required placeholder="Monthly Rs." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -197,7 +192,7 @@
             <h3 class="text-sm font-bold text-slate-800">
               <i class="fa-solid fa-layer-group text-emerald-600 mr-1.5"></i> Active Komitis (Live DB)
             </h3>
-            <button onclick="loadKomitis()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button type="button" onclick="loadKomitis()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
           </div>
           <div id="komitiList" class="space-y-3">
             <p class="text-xs text-slate-400 text-center py-4">Loading komitis...</p>
@@ -212,7 +207,7 @@
             <h3 class="text-sm font-bold text-slate-800">
               <i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Registered Members (<span id="statTotalUsers">0</span>)
             </h3>
-            <button onclick="loadAllUsers()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button type="button" onclick="loadAllUsers()" class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-rotate"></i> Refresh</button>
           </div>
           <div id="usersList" class="space-y-2">
             <p class="text-xs text-slate-400 text-center py-3">Loading members...</p>
@@ -224,7 +219,7 @@
             <i class="fa-solid fa-dice text-emerald-600 mr-1.5"></i> Owner Priority Lucky Draw
           </h3>
           <p class="text-xs text-slate-500 mb-3">Transparent random draw exclusively controlled by Owner.</p>
-          <button onclick="runLuckyDraw()" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm shadow">
+          <button type="button" onclick="runLuckyDraw()" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm shadow">
             Run Lucky Draw Now
           </button>
           <div id="drawResult" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center"></div>
@@ -238,7 +233,7 @@
             <i class="fa-solid fa-building-columns text-emerald-600 mr-1.5"></i> Parent Escrow Account
           </h3>
           <p class="text-xs text-slate-500 mb-3">Update your Meezan Bank Parent Account (synced to Supabase).</p>
-          <form onsubmit="saveEscrowSettings(event)" class="space-y-3">
+          <form onsubmit="event.preventDefault(); saveEscrowSettings(event);" class="space-y-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bank Name</label>
               <input type="text" id="setBankName" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
@@ -266,7 +261,7 @@
             <i class="fa-solid fa-money-bill-transfer text-emerald-600 mr-1.5"></i> Record Incoming Escrow Payment
           </h3>
           <p class="text-xs text-slate-500 mb-3">Log payments received in your Parent Account against a Komiti.</p>
-          <form onsubmit="recordPayment(event)" class="space-y-3">
+          <form onsubmit="event.preventDefault(); recordPayment(event);" class="space-y-3">
             <input type="text" id="payKomiti" required placeholder="Komiti Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
             <input type="number" id="payAmount" required placeholder="Amount Received (Rs.)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
             <button type="submit" class="w-full py-2.5 rounded-xl emerald-grad text-white font-semibold text-sm shadow">
@@ -291,37 +286,37 @@
           </div>
         </div>
 
-        <button onclick="openKycModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200 flex items-center justify-between text-sm font-bold text-emerald-700">
+        <button type="button" onclick="openKycModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200 flex items-center justify-between text-sm font-bold text-emerald-700">
           <span><i class="fa-solid fa-id-card mr-2"></i> Complete / View e-KYC (+15 Score)</span>
           <i class="fa-solid fa-chevron-right text-emerald-500 text-xs"></i>
         </button>
 
-        <button onclick="openAgreementModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800">
+        <button type="button" onclick="openAgreementModal()" class="w-full bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800">
           <span><i class="fa-solid fa-file-contract text-emerald-600 mr-2"></i> View Digital Agreement</span>
           <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
         </button>
 
-        <button onclick="handleSignOut()" class="w-full bg-red-50 text-red-700 border border-red-200 p-3.5 rounded-2xl font-bold text-sm">
+        <button type="button" onclick="handleSignOut()" class="w-full bg-red-50 text-red-700 border border-red-200 p-3.5 rounded-2xl font-bold text-sm">
           <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sign Out
         </button>
       </section>
     </main>
 
-    <!-- Bottom Navigation (5 Tabs) -->
+    <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 px-1 py-2 flex justify-around z-40">
-      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[10px] tab-active px-2 py-1">
+      <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-[10px] tab-active px-2 py-1">
         <i class="fa-solid fa-house text-base mb-0.5"></i><span>Home</span>
       </button>
-      <button onclick="switchTab('komitis')" id="nav-komitis" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+      <button type="button" onclick="switchTab('komitis')" id="nav-komitis" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-layer-group text-base mb-0.5"></i><span>Komitis</span>
       </button>
-      <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+      <button type="button" onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-users text-base mb-0.5"></i><span>Members</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="hidden flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="hidden flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-building-columns text-base mb-0.5"></i><span>Escrow</span>
       </button>
-      <button onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
+      <button type="button" onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center text-[10px] text-slate-400 px-2 py-1">
         <i class="fa-solid fa-user text-base mb-0.5"></i><span>Account</span>
       </button>
     </nav>
@@ -334,11 +329,11 @@
       <p class="text-xs text-slate-600 leading-relaxed mb-3">
         By joining Digi-Komiti, every member agrees to deposit monthly contributions into the designated Meezan Bank Parent Escrow Vault before the 5th of each month. A 1% Takaful Protection Reserve applies to mitigate default risk. Priority Draw eligibility requires linked salary/auto-debit verification.
       </p>
-      <button onclick="document.getElementById('agreementModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm">I Understand & Accept</button>
+      <button type="button" onclick="document.getElementById('agreementModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl emerald-grad text-white font-bold text-sm">I Understand & Accept</button>
     </div>
   </div>
 
-  <!-- BUILT-IN e-KYC MODAL (WORKS DIRECTLY INSIDE INDEX.HTML) -->
+  <!-- BUILT-IN e-KYC MODAL -->
   <div id="kycModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
       <div class="admin-grad text-white p-4 flex items-center justify-between">
@@ -346,11 +341,11 @@
           <h3 class="text-base font-extrabold">e-KYC Verification</h3>
           <p class="text-[11px] text-emerald-300">Verify identity & earn +15 Trust Score</p>
         </div>
-        <button onclick="closeKycModal()" class="text-white/80 hover:text-white text-lg px-2">
+        <button type="button" onclick="closeKycModal()" class="text-white/80 hover:text-white text-lg px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <form onsubmit="submitKYC(event)" class="p-5 space-y-3">
+      <form onsubmit="event.preventDefault(); submitKYC(event);" class="p-5 space-y-3">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-600">Current Trust Score</span>
           <span id="kycModalScore" class="text-sm font-extrabold text-emerald-700">50 / 100</span>
@@ -525,29 +520,55 @@
 
     async function handleSignUp(e) {
       e.preventDefault();
+      const btn = document.getElementById('suBtn');
       const name = document.getElementById('suName').value.trim();
       const phone = document.getElementById('suPhone').value.trim();
       const email = document.getElementById('suEmail').value.trim();
       const password = document.getElementById('suPassword').value;
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) return showAuthMsg(error.message);
-      if (data.user) {
-        await supabaseClient.from('profiles').insert({
-          id: data.user.id, full_name: name, phone, role: 'member', trust_score: 50, kyc_verified: false
-        });
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) {
+          showAuthMsg(error.message);
+        } else {
+          if (data.user) {
+            await supabaseClient.from('profiles').insert({
+              id: data.user.id, full_name: name, phone, role: 'member', trust_score: 50, kyc_verified: false
+            });
+          }
+          showAuthMsg('Account created! Sign in now.', false);
+          switchAuthTab('signin');
+        }
+      } catch (err) {
+        showAuthMsg('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Free Account';
       }
-      showAuthMsg('Account created! Sign in now.', false);
-      switchAuthTab('signin');
     }
 
     async function handleSignIn(e) {
       e.preventDefault();
+      const btn = document.getElementById('siBtn');
       const email = document.getElementById('siEmail').value.trim();
       const password = document.getElementById('siPassword').value;
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return showAuthMsg(error.message);
-      currentUser = data.user;
-      showApp();
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAuthMsg(error.message);
+        } else {
+          currentUser = data.user;
+          showApp();
+        }
+      } catch (err) {
+        showAuthMsg('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Digi-Komiti';
+      }
     }
 
     async function handleSignOut() {
@@ -716,4 +737,28 @@
       document.getElementById('statTotalPool').textContent = 'Rs. ' + totalPool.toLocaleString();
       document.getElementById('statTakaful').textContent = 'Rs. ' + Math.round(totalPool * 0.01).toLocaleString();
 
-      el.
+      el.innerHTML = cachedKomitis.map(k => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${k.name}</p>
+              <p class="text-[11px] text-slate-500">${k.total_members} Members • Rs. ${k.monthly_amount.toLocaleString()}/mo</p>
+            </div>
+            <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+              Pool: Rs. ${(k.monthly_amount * k.total_members).toLocaleString()}
+            </span>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-4">No active komitis yet.</p>';
+    }
+
+    (async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        showApp();
+      }
+    })();
+  </script>
+</body>
+</html>
