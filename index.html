@@ -405,7 +405,7 @@
       if (error) return showAuthMsg(error.message);
       if (data.user) {
         await supabaseClient.from('profiles').insert({
-          id: data.user.id, full_name: name, phone, role: 'member', trust_score: 80
+          id: data.user.id, full_name: name, phone, role: 'member', trust_score: 50
         });
       }
       showAuthMsg('Account created! Sign in now.', false);
